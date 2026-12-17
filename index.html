@@ -1,0 +1,2825 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Şahane Satranç!</title>
+<meta name="theme-color" content="#0c1e2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0c1e2e;--panel:#11273b;--card:#184a78;--tx:#ffffff;--mu:#9dc4e8;
+  --ac:#388be0;--ach:#2563eb;--bd:#235a8c;--ls:#cbd5e1;--ds:#255582;--sel:#60a5fa;
+  --menu-bg:#0c1e2e;--menu-card:#184a78;--menu-card-bd:#225b8f;--menu-tx:#ffffff;--menu-mu:#b8d7f5;--menu-btn:#2c6aa0;
+  --menu-pill-bg:#a3ccf4;--menu-pill-tx:#0a1d2e
+}
+body[data-theme=midnight]{
+  --bg:#0c1e2e;--panel:#11273b;--card:#184a78;--tx:#ffffff;--mu:#9dc4e8;
+  --ac:#388be0;--ach:#2563eb;--bd:#235a8c;--ls:#cbd5e1;--ds:#255582;--sel:#60a5fa;
+  --menu-bg:#0c1e2e;--menu-card:#184a78;--menu-card-bd:#225b8f;--menu-tx:#ffffff;--menu-mu:#b8d7f5;--menu-btn:#2c6aa0;
+  --menu-pill-bg:#a3ccf4;--menu-pill-tx:#0a1d2e
+}
+body[data-theme=emerald]{
+  --bg:#bbf7d0;--panel:#ffffff;--card:#dcfce7;--tx:#052e16;--mu:#166534;
+  --ac:#16a34a;--ach:#15803d;--bd:#86efac;--ls:#f0fdf4;--ds:#16a34a;--sel:#15803d;
+  --menu-bg:#dcfce7;--menu-card:#ffffff;--menu-card-bd:#86efac;--menu-tx:#052e16;--menu-mu:#166534;--menu-btn:#16a34a;
+  --menu-pill-bg:#bbf7d0;--menu-pill-tx:#052e16
+}
+body[data-theme=ocean]{
+  --bg:#bae6fd;--panel:#ffffff;--card:#e0f2fe;--tx:#082f49;--mu:#0369a1;
+  --ac:#0284c7;--ach:#0369a1;--bd:#7dd3fc;--ls:#f0f9ff;--ds:#0284c7;--sel:#0369a1;
+  --menu-bg:#e0f2fe;--menu-card:#ffffff;--menu-card-bd:#7dd3fc;--menu-tx:#082f49;--menu-mu:#0369a1;--menu-btn:#0284c7;
+  --menu-pill-bg:#bae6fd;--menu-pill-tx:#082f49
+}
+body[data-theme=lavender]{
+  --bg:#e9d5ff;--panel:#ffffff;--card:#f3e8ff;--tx:#2e1065;--mu:#6b21a8;
+  --ac:#9333ea;--ach:#7e22ce;--bd:#d8b4fe;--ls:#faf5ff;--ds:#9333ea;--sel:#7e22ce;
+  --menu-bg:#f3e8ff;--menu-card:#ffffff;--menu-card-bd:#d8b4fe;--menu-tx:#2e1065;--menu-mu:#6b21a8;--menu-btn:#9333ea;
+  --menu-pill-bg:#e9d5ff;--menu-pill-tx:#2e1065
+}
+body[data-theme=obsidian]{
+  --bg:#fef08a;--panel:#ffffff;--card:#fef9c3;--tx:#1c1917;--mu:#78350f;
+  --ac:#ca8a04;--ach:#a16207;--bd:#fde047;--ls:#fefce8;--ds:#ca8a04;--sel:#a16207;
+  --menu-bg:#fef9c3;--menu-card:#ffffff;--menu-card-bd:#fde047;--menu-tx:#1c1917;--menu-mu:#78350f;--menu-btn:#ca8a04;
+  --menu-pill-bg:#fef08a;--menu-pill-tx:#1c1917
+}
+body[data-theme=black]{
+  --bg:#090d16;--panel:#111827;--card:#1e293b;--tx:#f8fafc;--mu:#cbd5e1;
+  --ac:#3b82f6;--ach:#2563eb;--bd:#334155;--ls:#e2e8f0;--ds:#334155;--sel:#60a5fa;
+  --menu-bg:#0f172a;--menu-card:#1e293b;--menu-card-bd:#334155;--menu-tx:#f8fafc;--menu-mu:#cbd5e1;--menu-btn:#2563eb;
+  --menu-pill-bg:#334155;--menu-pill-tx:#f8fafc
+}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;min-height:100dvh;padding:12px;display:flex;flex-direction:column;align-items:center;transition:background .2s ease,color .2s ease}
+.hide{display:none!important}
+.app{width:100%;max-width:1120px;display:flex;flex-direction:column;gap:12px}
+
+.boot-err{
+  width:100%;max-width:460px;margin:8px auto 0;
+  background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;
+  border-radius:12px;padding:10px 12px;font-size:.8rem;font-weight:600;
+  word-break:break-word
+}
+
+.intro-overlay{
+  position:fixed;inset:0;z-index:2500;
+  background:radial-gradient(circle at 50% 44%, #184a78 0%, #0c1e2e 88%);
+  color:#ffffff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:20px;text-align:center;overflow:hidden;
+  transition:opacity .45s ease, transform .45s ease
+}
+.intro-overlay.fade-out{opacity:0;transform:scale(1.02);pointer-events:none}
+.intro-board-wrap{
+  position:relative;width:min(336px,84vw);height:min(336px,84vw);
+  border-radius:14px;border:3px solid rgba(163,204,244,.32);
+  box-shadow:0 22px 60px rgba(0,0,0,.65), 0 0 36px rgba(24,74,120,.55);
+  overflow:hidden;background:#0c1e2e
+}
+.intro-mini-board{width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
+.intro-mini-sq.l{background:#cbd5e1}.intro-mini-sq.d{background:#184a78}
+.intro-knights-layer{position:absolute;inset:0;pointer-events:none}
+.swarm-knight{
+  position:absolute;width:12.5%;height:12.5%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(18px,5.2vw,28px);line-height:1;user-select:none;
+  will-change:transform,opacity;
+  animation:knightSmoothFlow 1.45s cubic-bezier(.33,0,.2,1) var(--delay,0s) forwards
+}
+.swarm-knight.w-k{color:#ffffff;text-shadow:0 2px 5px rgba(0,0,0,.9), 0 0 2px #000}
+.swarm-knight.b-k{color:#090d16;text-shadow:0 1px 2px rgba(255,255,255,.55)}
+@keyframes knightSmoothFlow{
+  0%{opacity:0;transform:translate(0,0) scale(1)}
+  12%{opacity:1;transform:translate(calc(var(--dx) * 0.12), calc(var(--dy) * 0.12)) scale(1)}
+  88%{opacity:1;transform:translate(calc(var(--dx) * 0.92), calc(var(--dy) * 0.92)) scale(.95)}
+  100%{opacity:0;transform:translate(var(--dx), var(--dy)) scale(.6)}
+}
+.giant-knight-burst{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.giant-knight-ring{
+  position:absolute;width:52%;height:52%;border-radius:50%;
+  background:radial-gradient(circle, rgba(255,255,255,.9) 0%, rgba(56,139,224,.45) 50%, rgba(56,139,224,0) 75%);
+  opacity:0;animation:giantRingPulse .85s .85s cubic-bezier(.22,1,.36,1) forwards
+}
+.giant-knight-piece{
+  position:relative;z-index:3;font-size:clamp(108px,32vw,168px);line-height:1;color:#ffffff;
+  text-shadow:0 10px 28px rgba(0,0,0,.85), 0 0 26px rgba(163,204,244,.95);
+  opacity:0;transform:scale(.45);
+  animation:giantKnightSmoothIn .85s .8s cubic-bezier(.22,1,.36,1) forwards
+}
+@keyframes giantRingPulse{0%{opacity:0;transform:scale(.3)}40%{opacity:.95;transform:scale(1.25)}100%{opacity:0;transform:scale(1.75)}}
+@keyframes giantKnightSmoothIn{0%{opacity:0;transform:scale(.45)}100%{opacity:1;transform:scale(1)}}
+.intro-title{font-size:1.85rem;font-weight:900;letter-spacing:1.3px;opacity:0;animation:titleSmoothIn .5s .1s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes titleSmoothIn{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes screenEnter{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes badgeFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-4px) rotate(-2deg)}}
+@keyframes tileStagger{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+
+.username-setup-box{
+  background:var(--menu-card);border:1.5px solid var(--menu-card-bd);
+  border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;text-align:left
+}
+.username-setup-box label{font-size:.84rem;font-weight:800;color:var(--menu-tx)}
+.user-handle-tag{color:var(--ac);font-weight:900}
+
+.menu-screen{
+  width:100%;max-width:460px;margin:0 auto;
+  min-height:min(760px, calc(100dvh - 24px));
+  background:radial-gradient(circle at 50% 34%, #143656 0%, var(--menu-bg) 76%);
+  color:var(--menu-tx);border:1.5px solid var(--menu-card-bd);
+  border-radius:26px;padding:16px 16px 36px;
+  box-shadow:0 18px 44px rgba(0,0,0,.48);
+  display:flex;flex-direction:column;gap:14px;
+  position:relative;overflow:hidden;
+  animation:screenEnter .36s cubic-bezier(.22,1,.36,1) both
+}
+.menu-bg-board{
+  position:absolute;top:116px;left:50%;transform:translateX(-50%);
+  width:324px;height:270px;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
+  pointer-events:none;z-index:0;opacity:.34;border-radius:12px;overflow:hidden;
+  -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 36%, transparent 78%);
+  mask-image:radial-gradient(circle at 50% 50%, #000 36%, transparent 78%)
+}
+.menu-bg-sq{display:flex;align-items:center;justify-content:center}
+.menu-bg-sq.l{background:rgba(203,213,225,.24)}.menu-bg-sq.d{background:rgba(24,74,120,.44)}
+.menu-top-bar,.menu-hero,.menu-grid-2,.menu-bottom-1,.menu-footer-note{position:relative;z-index:2}
+.menu-top-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:36px}
+.menu-icon-btn{
+  width:38px;height:38px;border-radius:11px;
+  background:rgba(24,74,120,.55);color:var(--menu-tx);border:1.5px solid var(--menu-card-bd);
+  display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;cursor:pointer
+}
+.menu-icon-btn:hover{background:rgba(24,74,120,.85);border-color:#7cc0ff}
+.menu-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;margin-top:4px;margin-bottom:14px}
+.menu-badge{
+  width:70px;height:70px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #377bb8 0%, #163f66 65%, #0e2942 100%);
+  border:3px solid #2b689e;color:#ffffff;
+  display:flex;align-items:center;justify-content:center;font-size:2.35rem;
+  text-shadow:0 3px 6px rgba(0,0,0,.85);box-shadow:0 10px 24px rgba(0,0,0,.45);margin-bottom:4px;
+  animation:badgeFloat 2.8s ease-in-out infinite
+}
+.menu-brand{font-size:1.95rem;font-weight:900;letter-spacing:.5px;color:var(--menu-tx);text-shadow:0 3px 10px rgba(0,0,0,.6);line-height:1.08;font-style:italic}
+.menu-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.menu-tile{
+  background:var(--menu-card);border:1.5px solid var(--menu-card-bd);
+  border-radius:14px;padding:13px 12px;display:flex;align-items:center;gap:10px;
+  text-align:left;color:var(--menu-tx);cursor:pointer;position:relative;
+  box-shadow:0 6px 14px rgba(0,0,0,.25);
+  transition:transform .14s ease,border-color .14s ease,background .14s ease;
+  animation:tileStagger .36s cubic-bezier(.22,1,.36,1) both
+}
+.menu-grid-2 .menu-tile:nth-child(1){animation-delay:.04s}
+.menu-grid-2 .menu-tile:nth-child(2){animation-delay:.08s}
+.menu-grid-2 .menu-tile:nth-child(3){animation-delay:.12s}
+.menu-grid-2 .menu-tile:nth-child(4){animation-delay:.16s}
+.menu-tile:hover{transform:translateY(-2px);border-color:#7cc0ff;filter:brightness(1.07)}
+.menu-tile-ico{font-size:1.35rem;line-height:1;flex-shrink:0}
+.menu-tile-title{font-size:.88rem;font-weight:800;line-height:1.18}
+.menu-bottom-1{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;padding-top:0}
+.menu-pill-btn{
+  background:var(--menu-pill-bg);border:1.5px solid var(--menu-pill-bg);
+  border-radius:13px;padding:11px 12px;display:flex;align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;color:var(--menu-pill-tx);font-size:.92rem;font-weight:900;
+  box-shadow:0 6px 14px rgba(0,0,0,.25);transition:transform .14s ease,filter .14s ease;
+  animation:tileStagger .4s .2s cubic-bezier(.22,1,.36,1) both
+}
+.menu-pill-btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.menu-footer-note{text-align:center;font-size:.76rem;color:var(--menu-mu);opacity:.85;padding-top:4px}
+
+.room-hub-screen{
+  width:100%;max-width:580px;margin:0 auto;
+  background:var(--menu-bg);color:var(--menu-tx);border:1.5px solid var(--menu-card-bd);
+  border-radius:24px;padding:18px 16px 22px;box-shadow:0 14px 36px rgba(0,0,0,.38);
+  display:flex;flex-direction:column;gap:14px;animation:screenEnter .32s cubic-bezier(.22,1,.36,1) both
+}
+.room-hub-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.room-hub-head h2{font-size:1.12rem;font-weight:900}
+.room-card{
+  background:var(--menu-card);border:1.5px solid var(--menu-card-bd);
+  border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px
+}
+.room-card h3{font-size:.95rem;font-weight:900}
+.room-code-box{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--panel);border:1.5px dashed var(--ac);border-radius:12px;padding:10px 12px
+}
+.room-code-val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.35rem;font-weight:900;letter-spacing:3px;color:var(--ac)}
+.room-join-row{display:flex;gap:8px}
+.room-join-row input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:2px;font-weight:800}
+
+header,.board-section,.sidebar{background:var(--panel);border:1.5px solid var(--bd);border-radius:12px;padding:12px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:1.2rem}.sub{font-size:.82rem;color:var(--mu)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+select,button,input{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 11px;font-size:.85rem;font-weight:600;cursor:pointer}
+input[type="text"],input[type="password"],input[type="search"],input[type="number"]{cursor:text;font-weight:400}
+input[type="color"]{padding:2px 4px;height:34px;width:48px}
+button:hover:not(:disabled),select:hover:not(:disabled){border-color:var(--ac)}
+button.primary{background:var(--ac);border-color:var(--ac);color:#fff}
+button.primary:hover:not(:disabled){background:var(--ach)}
+button.danger{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+button.danger:hover:not(:disabled){background:#fecaca}
+button.active-choice{background:var(--ac);border-color:var(--ac);color:#fff}
+button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:minmax(310px,560px) 1fr;gap:14px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.board-section,.sidebar{display:flex;flex-direction:column;gap:10px}
+
+.board-section.board-only,
+.board-section:fullscreen,
+.board-section:-webkit-full-screen{
+  position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;
+  margin:0;padding:12px;background:var(--bg);border:none;border-radius:0;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;z-index:9999
+}
+.board-section.board-only #pvpBar,.board-section.board-only #botBar,.board-section.board-only #mmBar,
+.board-section:fullscreen #pvpBar,.board-section:fullscreen #botBar,.board-section:fullscreen #mmBar,
+.board-section:-webkit-full-screen #pvpBar,.board-section:-webkit-full-screen #botBar,.board-section:-webkit-full-screen #mmBar{display:none}
+.board-section.board-only #timeBar,
+.board-section:fullscreen #timeBar,
+.board-section:-webkit-full-screen #timeBar{display:flex!important;width:min(92vmin,92vw,92vh);max-width:92vw}
+.board-section.board-only #board,
+.board-section:fullscreen #board,
+.board-section:-webkit-full-screen #board{
+  width:min(92vmin,92vw,92vh);height:min(92vmin,92vw,92vh);max-width:92vw;max-height:92vh
+}
+.board-section.board-only .sq,
+.board-section:fullscreen .sq,
+.board-section:-webkit-full-screen .sq{
+  font-size:calc(min(92vmin,92vw,92vh) * 0.112)
+}
+.exit-fs-btn{
+  display:none;position:fixed;top:12px;right:12px;z-index:10000;
+  background:var(--panel);color:var(--tx);border:1.5px solid var(--ac);
+  border-radius:8px;padding:7px 12px;font-size:.82rem;font-weight:700;cursor:pointer
+}
+body.fs-mode .exit-fs-btn{display:inline-flex;align-items:center;justify-content:center}
+
+.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font-size:.88rem;font-weight:600}
+.yn-box{display:inline-flex;align-items:center;gap:6px;margin-left:4px}
+.clk-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.clk{background:var(--panel);border:1px solid var(--bd);border-radius:7px;padding:5px 10px;font-variant-numeric:tabular-nums;font-size:.86rem;font-weight:700}
+.clk.active{border-color:var(--ac);color:var(--ac)}
+#board{width:100%;aspect-ratio:1/1;min-height:300px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));border:3px solid var(--bd);border-radius:6px;overflow:hidden}
+.sq{min-width:0;min-height:0;overflow:hidden;position:relative;display:flex;justify-content:center;align-items:center;font-size:clamp(30px,7.6vw,58px);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.sq.l{background:var(--ls)}.sq.d{background:var(--ds)}
+.sq.lm::after{content:"";position:absolute;inset:0;background:rgba(250,204,21,.28);pointer-events:none}
+.sq.chk{background:rgba(239,68,68,.55)!important}
+.sq.sel{outline:3px solid var(--sel);outline-offset:-3px;z-index:2}
+.sq.hint::before{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(0,0,0,.25);z-index:2;pointer-events:none}
+.sq.tip-from{box-shadow:inset 0 0 0 3px #10b981;background:rgba(16,185,129,.22)!important}
+.sq.tip-to{box-shadow:inset 0 0 0 3px #0284c7;background:rgba(2,132,199,.25)!important}
+.sq.tip-to::after{content:"★";position:absolute;bottom:2px;left:4px;font-size:12px;color:#0284c7;font-weight:900;z-index:3;pointer-events:none}
+.pc{position:relative;z-index:1;line-height:1}
+.w{color:#ffffff;text-shadow:0 2px 4px rgba(0,0,0,.95),0 0 2px #090d16}
+.b{color:#090d16;text-shadow:0 1px 1px rgba(255,255,255,.45)}
+.cr,.cf{position:absolute;font-size:10px;font-weight:700;opacity:.78;pointer-events:none;z-index:2}
+.cr{top:2px;left:3px}.cf{bottom:1px;right:3px}
+.sq.l .cr,.sq.l .cf{color:#0f172a}.sq.d .cr,.sq.d .cf{color:#ffffff}
+
+.badge-sq{position:absolute;top:2px;right:2px;z-index:4;font-size:11px;font-weight:800;line-height:1;padding:2px 5px;border-radius:999px;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none}
+.b-brilliant{background:#14b8a6}
+.b-great{background:#3b82f6}
+.b-interesting{background:#a855f7}
+.b-inaccuracy{background:#eab308;color:#111827}
+.b-mistake{background:#f97316}
+.b-blunder{background:#ef4444}
+
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.card h2{font-size:.9rem;margin-bottom:8px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.card-head h2{margin-bottom:0}
+.info-btn{width:26px;height:26px;padding:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:.88rem;font-weight:800;background:var(--panel);color:var(--ac);border:1px solid var(--ac)}
+.info-btn:hover{background:var(--ac);color:#fff}
+.info-box{display:none;margin-bottom:8px;padding:8px 10px;border-radius:8px;background:var(--panel);border:1px dashed var(--ac);font-size:.8rem;color:var(--tx);line-height:1.4}
+.info-box.on{display:block}
+.idea-trigger{width:100%;text-align:left;background:var(--panel);border:1px dashed var(--bd);padding:8px 10px;border-radius:8px;font-size:.83rem;font-weight:600;color:var(--mu);margin-bottom:8px}
+.idea-trigger:hover{border-color:var(--ac);color:var(--tx)}
+.idea-form{display:none;flex-direction:column;gap:6px;margin-bottom:8px}
+.idea-form.on{display:flex}
+.idea-feedback{font-size:.78rem;margin-bottom:6px;min-height:16px}
+.idea-feedback.err{color:#fca5a5}
+.idea-feedback.ok{color:#6ee7b7}
+.idea-list{max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.idea-item{background:var(--panel);border:1px solid var(--bd);border-radius:7px;padding:6px 8px;font-size:.81rem;line-height:1.35;word-break:break-word}
+.idea-empty{font-size:.79rem;color:var(--mu)}
+.cap{min-height:26px;padding:5px 8px;margin:4px 0 8px;background:var(--panel);border:1px solid var(--bd);border-radius:6px;font-size:1.15rem;display:flex;flex-wrap:wrap;gap:2px}
+#hist{max-height:200px;overflow-y:auto;display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 10px;font-size:.84rem;background:var(--panel);border:1px solid var(--bd);border-radius:8px;padding:8px}
+.num{color:var(--mu);font-weight:600;display:flex;align-items:center}
+.san{padding:3px 6px;border-radius:4px;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:4px}
+.mtag{font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px;color:#fff}
+.mtag.b-inaccuracy{color:#111827}
+.eval-box{margin-top:8px;font-size:.82rem;color:var(--mu);background:var(--panel);border:1px solid var(--bd);border-radius:6px;padding:7px 9px}
+.chat-msgs{height:145px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--bd);border-radius:8px;padding:8px;margin-bottom:8px;font-size:.82rem}
+.chat-msg{padding:5px 8px;border-radius:7px;background:var(--card);line-height:1.35;word-break:break-word}
+.chat-msg .who{font-weight:700;margin-right:5px;color:#7cc0ff}
+.chat-msg.sys{background:#fee2e2;color:#991b1b;font-weight:600}
+.chat-msg.warn{background:#fef3c7;color:#92400e;font-weight:600}
+.chat-form{display:flex;gap:6px}
+.chat-form input{flex:1;min-width:0}
+.notice-banner{font-size:.78rem;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:7px;padding:6px 10px}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(3px);display:none;justify-content:center;align-items:center;padding:16px;z-index:1200}
+.modal.on{display:flex}
+.box{background:var(--panel);color:var(--tx);border:1.5px solid var(--bd);border-radius:18px;padding:18px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 20px 45px rgba(0,0,0,.45);animation:screenEnter .24s cubic-bezier(.22,1,.36,1) both}
+.bot-setup-box{max-width:420px;gap:14px;text-align:left}
+.bot-setup-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bot-setup-head h3{font-size:1.05rem;font-weight:900}
+.close-x{width:32px;height:32px;padding:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:800;background:var(--card)}
+.side-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.side-opt{background:var(--card);border:1.5px solid var(--bd);border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.82rem;font-weight:800;color:var(--tx)}
+.side-opt .ico{font-size:1.25rem}
+.side-opt.selected{background:var(--ac);border-color:var(--ac);color:#fff}
+.elo-card{background:var(--card);border:1.5px solid var(--bd);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.elo-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.elo-title-badge{font-size:.95rem;font-weight:900;color:#7cc0ff}
+.elo-num{font-size:.85rem;font-weight:800;color:var(--tx)}
+input[type="range"].elo-slider{width:100%;accent-color:var(--ac);cursor:pointer;height:8px;border-radius:999px;background:var(--panel);border:1px solid var(--bd);padding:0}
+.elo-scale{display:flex;justify-content:space-between;font-size:.7rem;color:var(--mu);font-weight:700}
+.tc-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1.5px solid var(--bd);border-radius:12px;padding:10px 12px}
+.toggle-label-wrap{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:700}
+.switch-btn{min-width:52px;height:28px;border-radius:999px;padding:2px;background:var(--bd);border:1px solid var(--bd);position:relative;display:inline-flex;align-items:center;transition:background .18s ease}
+.switch-btn.on{background:var(--ac);border-color:var(--ac)}
+.switch-knob{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transform:translateX(0);transition:transform .18s ease}
+.switch-btn.on .switch-knob{transform:translateX(24px)}
+.start-match-btn{width:100%;padding:11px 14px;border-radius:12px;font-size:.95rem;font-weight:800}
+
+.color-search-wrap{display:flex;gap:6px;align-items:center}
+.color-search-wrap input[type="search"]{flex:1;min-width:0}
+.color-preview-pill{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:.8rem;font-weight:700
+}
+.color-swatch-dot{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);flex-shrink:0}
+.color-results{
+  max-height:132px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;
+  background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px
+}
+.color-chip{
+  display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;
+  background:var(--panel);border:1px solid var(--bd);font-size:.76rem;font-weight:700;text-align:left
+}
+.color-chip.picked{border-color:var(--ac);outline:2px solid var(--ac)}
+.color-chip span.dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.35);flex-shrink:0}
+
+.mate-box{max-width:410px;gap:16px;padding:22px 18px;text-align:center}
+.mate-banner-title{font-size:1.15rem;font-weight:900;color:#7cc0ff;line-height:1.35}
+.mate-banner-title.draw-title{color:#38bdf8}
+.mate-banner-title.loss-title{color:#f87171}
+.mate-sub{font-size:.85rem;color:var(--mu);font-weight:600}
+.mate-stage{
+  position:relative;height:126px;border-radius:16px;
+  background:var(--card);border:1.5px solid var(--bd);
+  display:flex;align-items:center;justify-content:center;gap:18px;overflow:hidden
+}
+.mate-king{
+  font-size:3.6rem;line-height:1;display:inline-block;
+  transform-origin:center 85%;
+  animation:kingTopple .95s cubic-bezier(.22,1.15,.36,1) forwards
+}
+@keyframes kingTopple{
+  0%{transform:rotate(0deg) scale(1);opacity:1}
+  45%{transform:rotate(-24deg) scale(1.08);opacity:1}
+  100%{transform:rotate(-88deg) translateY(10px) scale(.95);opacity:.82}
+}
+.draw-kings-wrap{display:flex;align-items:center;gap:20px}
+.draw-king-anim{
+  font-size:3.2rem;line-height:1;display:inline-block;
+  animation:drawHandshake 1.35s ease-in-out infinite alternate
+}
+.draw-king-anim.right-k{animation-direction:alternate-reverse}
+@keyframes drawHandshake{
+  0%{transform:translateX(0) rotate(0deg)}
+  100%{transform:translateX(var(--dx,10px)) rotate(var(--rot,12deg))}
+}
+.draw-badge{
+  font-size:1.4rem;font-weight:900;color:#fff;background:#0284c7;
+  padding:4px 10px;border-radius:999px;animation:pulseDraw 1.2s ease-in-out infinite alternate
+}
+@keyframes pulseDraw{0%{transform:scale(.95)}100%{transform:scale(1.08)}}
+.mate-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+
+#promoCh{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#promoCh button{font-size:2rem;padding:10px 4px}
+.box .row{justify-content:center}
+.settings-group{display:flex;flex-direction:column;gap:6px;text-align:left}
+.settings-group label{font-size:.8rem;color:var(--mu);font-weight:700}
+
+.pvp-clock-bar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px
+}
+</style>
+</head>
+<body data-theme="midnight">
+<noscript>Bu oyun için JavaScript gerekli.</noscript>
+
+<div id="introOverlay" class="intro-overlay" aria-label="32 At Birleşme Animasyonu">
+  <div class="intro-board-wrap" id="introBoardWrap">
+    <div class="intro-mini-board" id="introMiniBoard"></div>
+    <div class="intro-knights-layer" id="introKnightsLayer"></div>
+    <div class="giant-knight-burst" id="giantKnightBurst">
+      <div class="giant-knight-ring"></div>
+      <div class="giant-knight-piece">♘</div>
+    </div>
+  </div>
+  <div class="intro-title">Şahane Satranç!</div>
+</div>
+
+<div id="bootErrBanner" class="boot-err hide"></div>
+
+<button id="exitFsBtn" class="exit-fs-btn" type="button">Tam Ekrandan Çık</button>
+
+<section id="menuScreen" class="menu-screen hide" aria-label="Ana Menü">
+  <div class="menu-bg-board" id="menuBgBoard" aria-hidden="true"></div>
+
+  <div class="menu-top-bar">
+    <button type="button" class="menu-icon-btn" id="menuThemeCycleBtn" title="Koyu Tema Geçişi">🌑</button>
+  </div>
+
+  <div class="menu-hero">
+    <div class="menu-badge">♘</div>
+    <div class="menu-brand">Şahane Satranç!</div>
+  </div>
+
+  <div class="menu-grid-2">
+    <button type="button" class="menu-tile" id="goOnlineBtn">
+      <span class="menu-tile-ico">⚡</span>
+      <div>
+        <div class="menu-tile-title">Çevrimiçi<br>Oyna</div>
+      </div>
+    </button>
+    <button type="button" class="menu-tile" id="goBotBtn">
+      <span class="menu-tile-ico">🤖</span>
+      <div>
+        <div class="menu-tile-title">Bilgisayara<br>Karşı Oyna</div>
+      </div>
+    </button>
+    <button type="button" class="menu-tile" id="goRoomBtn">
+      <span class="menu-tile-ico">🤝</span>
+      <div>
+        <div class="menu-tile-title">Arkadaşlarla<br>Oyna</div>
+      </div>
+    </button>
+    <button type="button" class="menu-tile" id="goLocal2pBtn">
+      <span class="menu-tile-ico">📱</span>
+      <div>
+        <div class="menu-tile-title">2 Kişilik<br>Oyna</div>
+      </div>
+    </button>
+  </div>
+
+  <div class="menu-bottom-1">
+    <button type="button" class="menu-pill-btn" id="menuSettingsBtn">
+      <span>⚙</span>
+      <span>Ayarlar</span>
+    </button>
+    <button type="button" class="menu-pill-btn" id="menuResetBtn">
+      <span>↻</span>
+      <span>Sıfırla</span>
+    </button>
+  </div>
+  <div class="menu-footer-note">Şahane Satranç • Hazır ve akıcı</div>
+</section>
+
+<section id="roomHubScreen" class="room-hub-screen hide" aria-label="Arkadaşlarla Oyna">
+  <div class="room-hub-head">
+    <button type="button" id="roomBackMenuBtn">← Menü</button>
+    <h2>Arkadaşlarla Oyna</h2>
+    <span class="user-handle-tag" style="font-size:.82rem" id="roomHubMyHandle">@—</span>
+  </div>
+
+  <div class="username-setup-box">
+    <label for="friendUsernameInp">Kullanıcı Adın</label>
+    <div class="room-join-row">
+      <input type="text" id="friendUsernameInp" maxlength="20" placeholder="Örn: satranc_ustasi" autocomplete="off">
+      <button type="button" class="primary" id="saveFriendUsernameBtn">Kaydet</button>
+    </div>
+    <p class="sub">Arkadaş odalarına katılmak veya oda kurmak için 3-20 karakter kullanıcı adı gir.</p>
+  </div>
+
+  <div class="room-card">
+    <h3>1. Yeni Oda Kur</h3>
+    <p class="sub">Süre ve artım seçip 6 haneli oda kodu oluştur; kod veya bağlantı ile arkadaşına gönder.</p>
+    <div class="tc-grid-2">
+      <div class="settings-group">
+        <label for="roomTcBaseSel">Oyun Süresi</label>
+        <select id="roomTcBaseSel">
+          <option value="none">Süresiz</option>
+          <option value="15">15 Dakika</option>
+          <option value="10">10 Dakika</option>
+          <option value="5">5 Dakika</option>
+          <option value="3">3 Dakika</option>
+          <option value="1">1 Dakika</option>
+        </select>
+      </div>
+      <div class="settings-group" id="roomIncGroup">
+        <label for="roomTcIncSel">Artım (Saniye)</label>
+        <select id="roomTcIncSel">
+          <option value="0">Artım Yok</option>
+          <option value="1">+1 sn</option>
+          <option value="2">+2 sn</option>
+          <option value="3">+3 sn</option>
+        </select>
+      </div>
+    </div>
+    <button type="button" class="primary" id="createRoomBtn">Oda Kodu Oluştur ve Başla</button>
+    <div id="createdRoomPanel" class="hide" style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+      <div class="room-code-box">
+        <span class="room-code-val" id="createdRoomCodeText">------</span>
+        <button type="button" id="copyRoomCodeBtn">Kodu Kopyala</button>
+      </div>
+      <div class="row">
+        <button type="button" id="copyRoomLinkBtn" style="flex:1">Davet Bağlantısını Kopyala</button>
+        <button type="button" class="primary" id="enterCreatedRoomBtn">Masaya Gir</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="room-card">
+    <h3>2. Mevcut Odaya Katıl</h3>
+    <p class="sub">Arkadaşının paylaştığı 6 haneli oda kodunu yaz ve hemen odaya katıl.</p>
+    <form class="room-join-row" id="joinRoomForm">
+      <input type="text" id="joinRoomCodeInp" maxlength="6" placeholder="ODA KODU" autocomplete="off">
+      <button type="submit" class="primary">Odaya Katıl</button>
+    </form>
+  </div>
+
+  <p id="roomHubStatus" class="idea-feedback" style="margin:0"></p>
+</section>
+
+<div class="app hide" id="gameScreen">
+<header>
+  <div class="row">
+    <button id="sideSwitchBtn" type="button" title="Beyaz / Siyah tarafı değiştir">♔ Beyaz</button>
+    <button id="backMenuBtn" type="button">← Menü</button>
+    <div><h1>Şahane Satranç!</h1><p class="sub" id="subt"></p></div>
+  </div>
+  <div class="row">
+    <button id="soundBtn" type="button">Ses: Açık</button>
+    <button id="ownerLoginBtn" type="button">Sahip Girişi</button>
+  </div>
+</header>
+
+<div id="audioWarn" class="notice-banner hide"></div>
+
+<div class="grid">
+<section class="board-section" id="boardSec">
+  <div id="pvpClockBar" class="pvp-clock-bar hide">
+    <span class="row">
+      <button type="button" id="pvpClockToggleBtn">Süre Ekle</button>
+      <span id="pvpClockPickers" class="row hide">
+        <select id="pvpTcBaseSel" aria-label="Süre">
+          <option value="none">Süre Yok</option>
+          <option value="15">15 dk</option>
+          <option value="10">10 dk</option>
+          <option value="5">5 dk</option>
+          <option value="3">3 dk</option>
+          <option value="1">1 dk</option>
+        </select>
+        <select id="pvpTcIncSel" class="hide" aria-label="Artım">
+          <option value="0">+0 sn</option>
+          <option value="1">+1 sn</option>
+          <option value="2">+2 sn</option>
+          <option value="3">+3 sn</option>
+        </select>
+      </span>
+    </span>
+    <span id="pvpDualClocks" class="clk-row hide">
+      <span id="pvpClkW" class="clk">♔ 15:00</span>
+      <span id="pvpClkB" class="clk">♚ 15:00</span>
+    </span>
+  </div>
+  <div id="pvpBar" class="bar hide">
+    <span class="row">
+      <button id="undoAskBtn" type="button">Geri Alma İzni Ver</button>
+      <span id="ynBox" class="yn-box hide">
+        <button id="yesUndoBtn" type="button">Evet</button>
+        <button id="noUndoBtn" type="button">Hayır</button>
+      </span>
+    </span>
+    <span class="row">
+      <button id="undoMoveBtn" type="button" disabled>Geri Al</button>
+      <button id="redoMoveBtn" type="button" disabled>İleri Al</button>
+    </span>
+  </div>
+  <div id="botBar" class="bar hide">
+    <span class="row">
+      <button id="botHintBtn" type="button" class="hide">İpucu</button>
+      <button id="botUndoBtn" type="button" class="hide" disabled>Geri Al</button>
+      <button id="botResignBtn" type="button">Terk Et</button>
+      <button id="fsBtn" type="button">Tam Ekran</button>
+    </span>
+  </div>
+  <div id="mmBar" class="bar hide">
+    <span class="row">
+      <button id="mmBtn" class="primary" type="button">Süre Seç &amp; Eşleş</button>
+      <span id="mmInfo" class="sub">Önce süre ve artım seçilir; renk sistemce otomatik verilir.</span>
+    </span>
+    <span class="row">
+      <button id="claimDrawBtn" type="button" disabled>Beraberlik Talep Et</button>
+      <button id="drawBtn" type="button" disabled>Beraberlik Teklifi</button>
+      <button id="mmResignBtn" type="button" disabled>Terk Et</button>
+    </span>
+  </div>
+  <div id="timeBar" class="bar hide">
+    <span class="row fs-tc-controls">
+      <label for="tcBase">Süre:</label>
+      <select id="tcBase">
+        <option value="none">Süresiz</option>
+        <option value="15">15 Dakika</option>
+        <option value="10">10 Dakika</option>
+        <option value="5">5 Dakika</option>
+        <option value="3">3 Dakika</option>
+        <option value="1">1 Dakika</option>
+      </select>
+      <span id="incWrap" class="row">
+        <label for="tcInc">Artım:</label>
+        <select id="tcInc">
+          <option value="0">Artım Yok</option>
+          <option value="1">+1 Saniye</option>
+          <option value="2">+2 Saniye</option>
+          <option value="3">+3 Saniye</option>
+        </select>
+      </span>
+    </span>
+    <span class="clk-row">
+      <span id="clkW" class="clk hide">Beyaz: --:--</span>
+      <span id="clkB" class="clk hide">Siyah: --:--</span>
+    </span>
+  </div>
+  <div id="board"></div>
+</section>
+<aside class="sidebar">
+  <div class="card"><h2>Yenilen Taşlar</h2>
+    <span>Beyazın Aldıkları:</span><div id="capW" class="cap"></div>
+    <span>Siyahın Aldıkları:</span><div id="capB" class="cap"></div></div>
+  <div class="card">
+    <h2>Hamle Geçmişi &amp; Analiz</h2>
+    <div id="hist"></div>
+    <div class="eval-box" id="lastEval">Son hamle analizi: Henüz hamle yapılmadı.</div>
+  </div>
+  <div class="card chat-box" id="chatCard">
+    <h2>Rakip Sohbeti</h2>
+    <div class="chat-msgs" id="chatMsgs"></div>
+    <form class="chat-form" id="chatForm">
+      <input id="chatInp" type="text" maxlength="200" placeholder="Rakibe mesaj yaz..." autocomplete="off">
+      <button type="submit" id="chatSend">Gönder</button>
+    </form>
+  </div>
+  <div class="card" id="wishCard">
+    <div class="card-head">
+      <h2>Eklenmesi Gereken</h2>
+      <button type="button" class="info-btn" id="wishInfoBtn" title="Bu alan ne işe yarar?" aria-label="Bu alan ne işe yarar?">!</button>
+    </div>
+    <div class="info-box" id="wishInfoBox">
+      <strong>Bu alan ne işe yarar?</strong> Oyunda rahatsız olduğun noktaları veya <em>"böyle olsa daha iyi olurdu"</em> dediğin fikirleri buraya ekleyip sunucu sahibine iletebilirsin.
+    </div>
+    <button type="button" class="idea-trigger" id="wishTrigger">+ Fikir veya öneri eklemek için tıkla...</button>
+    <form class="idea-form" id="wishForm">
+      <input id="wishInp" type="text" maxlength="180" placeholder="Örn: Hamle geri alma butonu olsun..." autocomplete="off">
+      <div class="row">
+        <button type="submit" class="primary">Ekle</button>
+        <button type="button" id="wishCancel">İptal</button>
+      </div>
+    </form>
+    <div id="wishFeedback" class="idea-feedback"></div>
+    <div class="idea-list" id="wishList"></div>
+  </div>
+</aside>
+</div>
+</div>
+
+<div id="botSetupM" class="modal">
+  <div class="box bot-setup-box">
+    <div class="bot-setup-head">
+      <h3>Bilgisayar Maçı Kurulumu</h3>
+      <button type="button" class="close-x" id="botSetupCloseBtn" aria-label="Kapat">✕</button>
+    </div>
+
+    <div class="side-seg" role="group" aria-label="Taraf Seçimi">
+      <button type="button" class="side-opt" id="sideOptWhite" data-side="w">
+        <span class="ico">♔</span>
+        <span>Beyaz</span>
+      </button>
+      <button type="button" class="side-opt" id="sideOptRandom" data-side="r">
+        <span class="ico">⚅</span>
+        <span>Rastgele</span>
+      </button>
+      <button type="button" class="side-opt" id="sideOptBlack" data-side="b">
+        <span class="ico">♚</span>
+        <span>Siyah</span>
+      </button>
+    </div>
+
+    <div class="elo-card">
+      <div class="elo-top">
+        <span class="elo-title-badge" id="botEloRankLabel">Kulüp Seviyesi</span>
+        <span class="elo-num" id="botEloValueLabel">ELO: 1200</span>
+      </div>
+      <input type="range" id="botEloSlider" class="elo-slider" min="200" max="2100" step="50" value="1200" aria-label="Bot ELO Seviyesi">
+      <div class="elo-scale">
+        <span>200</span>
+        <span>700</span>
+        <span>1200</span>
+        <span>1700</span>
+        <span>2100</span>
+      </div>
+    </div>
+
+    <div class="tc-grid-2">
+      <div class="settings-group">
+        <label for="botTcBaseSel">Maç Süresi</label>
+        <select id="botTcBaseSel">
+          <option value="none">Süresiz</option>
+          <option value="15">15 Dakika</option>
+          <option value="10">10 Dakika</option>
+          <option value="5">5 Dakika</option>
+          <option value="3">3 Dakika</option>
+          <option value="1">1 Dakika</option>
+        </select>
+      </div>
+      <div class="settings-group" id="botIncGroup">
+        <label for="botTcIncSel">Artım (Saniye)</label>
+        <select id="botTcIncSel">
+          <option value="0">+0 sn</option>
+          <option value="1">+1 sn</option>
+          <option value="2">+2 sn</option>
+          <option value="3">+3 sn</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <span class="toggle-label-wrap">
+        <span>↩</span>
+        <span>Hamleleri geri alma</span>
+      </span>
+      <button type="button" class="switch-btn" id="botUndoSwitch" role="switch" aria-checked="false" aria-label="Hamleleri geri alma">
+        <span class="switch-knob"></span>
+      </button>
+    </div>
+
+    <div class="toggle-row">
+      <span class="toggle-label-wrap">
+        <span>💡</span>
+        <span>Hamle ipuçlarını göster</span>
+      </span>
+      <button type="button" class="switch-btn" id="botHintsSwitch" role="switch" aria-checked="false" aria-label="Hamle ipuçlarını göster">
+        <span class="switch-knob"></span>
+      </button>
+    </div>
+
+    <button type="button" class="primary start-match-btn" id="botStartMatchBtn">Oyuna Başla</button>
+  </div>
+</div>
+
+<div id="mateScreenM" class="modal">
+  <div class="box mate-box">
+    <div class="mate-banner-title" id="mateTitleText">Tebrikler! Şah Mat ile kazandınız</div>
+    <div class="mate-stage" id="mateStage">
+      <div id="mateKingPiece" class="mate-king">♚</div>
+      <div id="drawAnimStage" class="draw-kings-wrap hide">
+        <span id="drawKingLeft" class="draw-king-anim" style="--dx:10px;--rot:14deg">♔</span>
+        <span class="draw-badge">=</span>
+        <span id="drawKingRight" class="draw-king-anim right-k" style="--dx:-10px;--rot:-14deg">♚</span>
+      </div>
+    </div>
+    <div class="mate-sub" id="mateDetailText">Şah mat gerçekleşti.</div>
+    <div class="mate-actions">
+      <button type="button" class="primary" id="mateNewGameBtn">Yeni Oyun</button>
+      <button type="button" id="mateMenuBtn">Ana Menüye Dön</button>
+    </div>
+  </div>
+</div>
+
+<div id="onlineSetupM" class="modal">
+  <div class="box">
+    <h3>Çevrimiçi Oyun Kurulumu</h3>
+    <p class="sub">Önce süre ve artım seçin. Beyaz veya Siyah rolü eşleşmeye göre sistem tarafından otomatik verilir.</p>
+    <div class="settings-group">
+      <label for="onlineTcBaseSel">Oyun Süresi</label>
+      <select id="onlineTcBaseSel">
+        <option value="none">Süresiz</option>
+        <option value="15">15 Dakika</option>
+        <option value="10">10 Dakika</option>
+        <option value="5">5 Dakika</option>
+        <option value="3">3 Dakika</option>
+        <option value="1">1 Dakika</option>
+      </select>
+    </div>
+    <div class="settings-group" id="onlineIncGroup">
+      <label for="onlineTcIncSel">Hamle Başına Artım</label>
+      <select id="onlineTcIncSel">
+        <option value="0">Artım Yok</option>
+        <option value="1">+1 Saniye</option>
+        <option value="2">+2 Saniye</option>
+        <option value="3">+3 Saniye</option>
+      </select>
+    </div>
+    <div class="row">
+      <button type="button" class="primary" id="onlineStartMatchBtn">Eşleşmeye Başla</button>
+      <button type="button" id="onlineSetupCancelBtn">İptal</button>
+    </div>
+  </div>
+</div>
+
+<div id="promoM" class="modal">
+  <div class="box">
+    <h3>Piyon Terfisi</h3>
+    <div id="promoCh"></div>
+    <div class="row"><button id="promoCancelBtn" type="button">İptal</button></div>
+  </div>
+</div>
+
+<div id="confirmM" class="modal">
+  <div class="box">
+    <h3 id="confirmTitle">Onay</h3>
+    <p id="confirmDesc" class="sub"></p>
+    <div class="row">
+      <button id="confirmYesBtn" class="primary" type="button">Onayla</button>
+      <button id="confirmNoBtn" type="button">Reddet</button>
+    </div>
+  </div>
+</div>
+
+<div id="settingsM" class="modal">
+  <div class="box">
+    <h3>Ayarlar, Renk Arama &amp; Süre</h3>
+    <div class="settings-group">
+      <label for="colorSearchInp">Tema / Renk Ara (Örn: gece laciverti, siyah, zümrüt, #0c1e2e)</label>
+      <div class="color-search-wrap">
+        <input type="search" id="colorSearchInp" placeholder="Renk adı veya #hex yazın..." autocomplete="off">
+        <input type="color" id="customColorPicker" value="#0c1e2e" title="Özel Renk Seç">
+        <button type="button" id="applyColorSearchBtn" class="primary">Uygula</button>
+      </div>
+      <div class="color-preview-pill">
+        <span class="row" style="gap:6px">
+          <span class="color-swatch-dot" id="activeColorSwatch"></span>
+          <span id="activeColorText">Gece Laciverti (#0c1e2e)</span>
+        </span>
+        <button type="button" id="resetDefaultThemeBtn" style="padding:4px 8px;font-size:.74rem">Varsayılan</button>
+      </div>
+      <div class="color-results" id="colorResultsList"></div>
+    </div>
+    <div class="settings-group">
+      <label for="modalEloSel">Bot ELO Seviyesi</label>
+      <select id="modalEloSel"></select>
+    </div>
+    <div class="settings-group">
+      <label for="modalTcSel">Oyun Süresi</label>
+      <select id="modalTcSel">
+        <option value="none">Süresiz</option>
+        <option value="15">15 Dakika</option>
+        <option value="10">10 Dakika</option>
+        <option value="5">5 Dakika</option>
+        <option value="3">3 Dakika</option>
+        <option value="1">1 Dakika</option>
+      </select>
+    </div>
+    <div class="row">
+      <button type="button" id="modalSoundToggle">Ses: Açık</button>
+      <button type="button" class="primary" id="settingsCloseBtn">Tamam</button>
+    </div>
+  </div>
+</div>
+
+<div id="ownerM" class="modal">
+  <div class="box">
+    <h3>Sunucu Sahibi Girişi</h3>
+    <p class="sub" id="ownerModalDesc">Sunucudaki OWNER_KEY anahtarını girerek öneri listesini görüntüleyebilirsin.</p>
+    <form id="ownerForm" class="row" style="flex-direction:column;align-items:stretch">
+      <input id="ownerKeyInp" type="password" placeholder="Sunucu sahibi anahtarı..." autocomplete="off">
+      <div id="ownerErr" class="idea-feedback err" style="margin:0"></div>
+      <div class="row">
+        <button type="submit" class="primary">Giriş Yap</button>
+        <button type="button" id="ownerLogoutBtn" class="danger hide">Çıkış Yap</button>
+        <button type="button" id="ownerCloseBtn">Kapat</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const WS_URL="wss://sahane-satranc-ws.onrender.com";
+const G={wK:"♔",wQ:"♕",wR:"♖",wB:"♗",wN:"♘",wP:"♙",bK:"♚",bQ:"♛",bR:"♜",bB:"♝",bN:"♞",bP:"♟"};
+const V={P:100,N:320,B:330,R:500,Q:900,K:20000};
+const PST={
+P:[[0,0,0,0,0,0,0,0],[50,50,50,50,50,50,50,50],[10,10,20,30,30,20,10,10],[5,5,10,25,25,10,5,5],[0,0,0,20,20,0,0,0],[5,-5,-10,0,0,-10,-5,5],[5,10,10,-20,-20,10,10,5],[0,0,0,0,0,0,0,0]],
+N:[[-50,-40,-30,-30,-30,-30,-40,-50],[-40,-20,0,0,0,0,-20,-40],[-30,0,10,15,15,10,0,-30],[-30,5,15,20,20,15,5,-30],[-30,0,15,20,20,15,0,-30],[-30,5,10,15,15,10,5,-30],[-40,-20,0,5,5,0,-20,-40],[-50,-40,-30,-30,-30,-30,-40,-50]],
+B:[[-20,-10,-10,-10,-10,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,10,10,5,0,-10],[-10,5,5,10,10,5,5,-10],[-10,0,10,10,10,10,0,-10],[-10,10,10,10,10,10,10,-10],[-10,5,0,0,0,0,5,-10],[-20,-10,-10,-10,-10,-10,-10,-20]],
+R:[[0,0,0,0,0,0,0,0],[5,10,10,10,10,10,10,5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[0,0,0,5,5,0,0,0]],
+Q:[[-20,-10,-10,-5,-5,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,5,5,5,0,-10],[-5,0,5,5,5,5,0,-5],[0,0,5,5,5,5,0,-5],[-10,5,5,5,5,5,0,-10],[-10,0,5,0,0,0,0,-10],[-20,-10,-10,-5,-5,-10,-10,-20]],
+K:[[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-20,-30,-30,-40,-40,-30,-30,-20],[-10,-20,-20,-20,-20,-20,-20,-10],[20,20,0,0,0,0,20,20],[20,30,10,0,0,10,30,20]]};
+const FILES="abcdefgh".split("");
+
+const COLOR_CATALOG=[
+  {name:"Gece Laciverti",aliases:["gece","lacivert","gece laciverti","midnight","koyu","dark","checkmate"],hex:"#0c1e2e",preset:"midnight"},
+  {name:"Tam Siyah",aliases:["siyah","black","karanlik","karanlık","oled"],hex:"#090d16",preset:"black"},
+  {name:"Zümrüt Yeşili",aliases:["zumrut","zümrüt","yeşil","yesil","green","emerald"],hex:"#16a34a",preset:"emerald"},
+  {name:"Okyanus Mavisi",aliases:["okyanus","deniz","ocean","cyan","camgobegi","camgöbeği"],hex:"#0284c7",preset:"ocean"},
+  {name:"Lavanta Moru",aliases:["lavanta","mor","purple","violet","lavender"],hex:"#9333ea",preset:"lavender"},
+  {name:"Altın Sarısı",aliases:["altin","altın","sarı","sari","yellow","gold","obsidian"],hex:"#ca8a04",preset:"obsidian"},
+  {name:"Kırmızı",aliases:["kirmizi","kırmızı","red","al","kan","crimson"],hex:"#dc2626"},
+  {name:"Turuncu",aliases:["turuncu","orange","portakal","amber"],hex:"#ea580c"},
+  {name:"Pembe",aliases:["pembe","pink","rose","gül","gul"],hex:"#db2777"},
+  {name:"Bordo",aliases:["bordo","maroon","wine","şarap","sarap"],hex:"#881337"},
+  {name:"Turkuaz",aliases:["turkuaz","turquoise","aqua","firuze"],hex:"#0d9488"},
+  {name:"Gri & Kömür",aliases:["gri","gray","grey","komur","kömür","charcoal"],hex:"#475569"},
+  {name:"Bronz & Bakır",aliases:["bronz","bronze","bakir","bakır","copper","kahve","kahverengi","brown"],hex:"#92400e"}
+];
+
+const $=id=>document.getElementById(id);
+
+function initBoard(){
+  const back="RNBQKBNR".split("");
+  return [back.map(p=>"b"+p),Array(8).fill("bP"),...Array.from({length:4},()=>Array(8).fill(null)),Array(8).fill("wP"),back.map(p=>"w"+p)];
+}
+function isValidBoardMatrix(b){
+  return Array.isArray(b)&&b.length===8&&b.every(row=>Array.isArray(row)&&row.length===8);
+}
+function ensureBoardReady(){
+  if(!isValidBoardMatrix(S.board)){
+    S.board=initBoard();
+  }
+  return S.board;
+}
+
+function buildMenuBgBoard(){
+  const el=$("menuBgBoard");
+  if(!el||el.children.length)return;
+  for(let r=0;r<8;r++){
+    for(let c=0;c<8;c++){
+      const sq=document.createElement("div");
+      sq.className="menu-bg-sq "+((r+c)%2===0?"l":"d");
+      el.appendChild(sq);
+    }
+  }
+}
+
+let introTimer=null;
+let introFadeTimer=null;
+function buildIntroBoardAnd32Knights(){
+  const miniBoard=$("introMiniBoard");
+  const layer=$("introKnightsLayer");
+  if(!miniBoard||!layer)return;
+  miniBoard.innerHTML="";
+  layer.innerHTML="";
+
+  for(let r=0;r<8;r++){
+    for(let c=0;c<8;c++){
+      const sq=document.createElement("div");
+      sq.className="intro-mini-sq "+((r+c)%2===0?"l":"d");
+      miniBoard.appendChild(sq);
+    }
+  }
+
+  for(let r=0;r<8;r++){
+    for(let c=0;c<8;c++){
+      if(r<2||r>=6){
+        const isWhite=r>=6;
+        const k=document.createElement("span");
+        k.className="swarm-knight "+(isWhite?"w-k":"b-k");
+        k.textContent=isWhite?"♘":"♞";
+        k.style.left=(c*12.5)+"%";
+        k.style.top=(r*12.5)+"%";
+        const dx=(3.5-c)*100;
+        const dy=(3.5-r)*100;
+        const dist=Math.hypot(3.5-c,3.5-r);
+        k.style.setProperty("--dx",dx+"%");
+        k.style.setProperty("--dy",dy+"%");
+        k.style.setProperty("--delay",(dist*0.025).toFixed(3)+"s");
+        layer.appendChild(k);
+      }
+    }
+  }
+}
+
+function play32KnightsIntro(durationMs=1750,onDone=null){
+  const overlay=$("introOverlay");
+  if(!overlay){if(typeof onDone==="function")onDone();return;}
+  clearTimeout(introTimer);
+  clearTimeout(introFadeTimer);
+  buildIntroBoardAnd32Knights();
+  overlay.classList.remove("hide","fade-out");
+
+  for(const cls of [".giant-knight-ring",".giant-knight-piece",".intro-title"]){
+    const el=overlay.querySelector(cls);
+    if(el){el.style.animation="none";void el.offsetWidth;el.style.animation="";}
+  }
+
+  let finished=false;
+  const finishOnce=()=>{
+    if(finished)return;
+    finished=true;
+    if(typeof onDone==="function")onDone();
+  };
+
+  introTimer=setTimeout(()=>{
+    overlay.classList.add("fade-out");
+    introFadeTimer=setTimeout(()=>{
+      overlay.classList.add("hide");
+      finishOnce();
+    },450);
+  },durationMs);
+}
+
+function replayAnim(el,cls){
+  if(!el)return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+function showBootError(msg){
+  const el=$("bootErrBanner");
+  if(!el)return;
+  el.textContent="Hata: "+String(msg||"Bilinmeyen hata");
+  el.classList.remove("hide");
+}
+window.addEventListener("error",ev=>showBootError(ev.message||"Sayfa hatası oluştu"));
+window.addEventListener("unhandledrejection",ev=>showBootError(ev.reason?.message||ev.reason||"Beklenmeyen hata"));
+
+const clientId="p_"+Math.random().toString(36).slice(2,10);
+
+let S={
+  board:initBoard(),turn:"w",castling:{wK:1,wQ:1,bK:1,bQ:1},ep:null,sel:null,last:null,hist:[],capW:[],capB:[],
+  over:false,msg:"Oyun Devam Ediyor",mode:"pvp",
+  botElo:1200,botSideChoice:"w",botColor:"b",
+  botAllowUndo:false,botShowHints:false,hintMove:null,
+  myColor:"w",matched:false,searching:false,room:"",createdRoomCode:"",pendingRoomCode:"",
+  sound:true,promo:null,timer:null,half:0,keys:[],chats:[],
+  wishes:[],isOwnerAuthenticated:false,ownerKey:"",pvpUndoAllowed:null,snapshots:[],redoStack:[],
+  tcBase:"none",tcInc:0,clockW:null,clockB:null,lastTickMs:null,wsState:"disconnected",pseudoFs:false,
+  claimableDraw:null,reconnectTimer:null,manualDisconnect:false,pendingConfirm:null,
+  screen:"menu",soloBotLock:false,endModalShown:false,
+  themeLabel:"Gece Laciverti",themeHex:"#0c1e2e",themePreset:"midnight",
+  username:"",
+  pvpClockEnabled:false,pvpPickerOpen:false,pvpTcBase:"none",pvpTcInc:0,pvpClockW:null,pvpClockB:null
+};
+let ws=null,actx=null,clockInt=null,pendingQueue=[];
+
+function hasUsername(){return Boolean(S.username && S.username.length>=3);}
+function normalizeUsername(raw){return String(raw||"").trim().toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,20);}
+function normalizeRoomCode(raw){return String(raw||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);}
+function generateRoomCode(){
+  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let out="";
+  for(let i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
+function buildInviteLink(code){
+  try{const u=new URL(window.location.href);u.searchParams.set("oda",code);return u.toString();}
+  catch(_){return `?oda=${code}`;}
+}
+function copyTextSafe(text,okMsg){
+  const done=()=>{$("roomHubStatus").textContent=okMsg;$("roomHubStatus").className="idea-feedback ok";};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(()=>{fallbackCopy(text);done();});
+  else{fallbackCopy(text);done();}
+}
+function fallbackCopy(text){
+  const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(_){}document.body.removeChild(ta);
+}
+function hideAllPrimaryScreens(){
+  $("menuScreen").classList.add("hide");
+  $("roomHubScreen").classList.add("hide");
+  $("gameScreen").classList.add("hide");
+}
+function saveFriendUsername(showOkMsg=true){
+  const clean=normalizeUsername($("friendUsernameInp").value);
+  if(clean.length<3){
+    $("roomHubStatus").textContent="Kullanıcı adı en az 3 karakter olmalıdır (harf, rakam veya _).";
+    $("roomHubStatus").className="idea-feedback err";
+    return false;
+  }
+  S.username=clean;
+  $("friendUsernameInp").value=clean;
+  $("roomHubMyHandle").textContent=`@${clean}`;
+  syncMenuLabels();
+  if(showOkMsg){
+    $("roomHubStatus").textContent=`Kullanıcı adı @${clean} olarak kaydedildi.`;
+    $("roomHubStatus").className="idea-feedback ok";
+  }
+  return true;
+}
+function ensureFriendUsername(){
+  if(hasUsername())return true;
+  const typed=normalizeUsername($("friendUsernameInp").value);
+  if(typed.length>=3)return saveFriendUsername(false);
+  $("roomHubStatus").textContent="Önce kullanıcı adını gir ve Kaydet'e bas (en az 3 karakter).";
+  $("roomHubStatus").className="idea-feedback err";
+  $("friendUsernameInp").focus();
+  return false;
+}
+function getRoomCodeFromUrl(){
+  try{
+    const params=new URLSearchParams(window.location.search);
+    const code=normalizeRoomCode(params.get("oda")||params.get("room")||"");
+    return code.length===6?code:"";
+  }catch(_){return "";}
+}
+function openRoomHub(prefillCode=""){
+  if(S.mode==="matchmaking"&&S.matched&&!S.over&&S.screen==="game"){
+    openConfirmModal("Oyundan Çık","Arkadaşlarla Oyna ekranına geçersen mevcut maçı terk etmiş sayılırsın. Emin misin?",()=>{
+      send({type:"resign"});S.matched=false;S.searching=false;S.room="";S.screen="room";
+      hideAllPrimaryScreens();$("roomHubScreen").classList.remove("hide");
+      replayAnim($("roomHubScreen"),"room-hub-screen");syncRoomHubUI(prefillCode);
+    });
+    return;
+  }
+  S.screen="room";hideAllPrimaryScreens();$("roomHubScreen").classList.remove("hide");
+  replayAnim($("roomHubScreen"),"room-hub-screen");syncRoomHubUI(prefillCode);
+}
+function syncRoomHubUI(prefillCode=""){
+  $("roomHubMyHandle").textContent=S.username?`@${S.username}`:"@—";
+  if(S.username&&!$("friendUsernameInp").value)$("friendUsernameInp").value=S.username;
+  $("roomTcBaseSel").value=S.tcBase;
+  const incAllowed=["5","3","1"].includes(S.tcBase);
+  $("roomIncGroup").classList.toggle("hide",!incAllowed);
+  if(!incAllowed){S.tcInc=0;$("tcInc").value="0";}
+  $("roomTcIncSel").value=String(S.tcInc);
+  if(prefillCode)$("joinRoomCodeInp").value=normalizeRoomCode(prefillCode);
+  if(S.createdRoomCode){$("createdRoomPanel").classList.remove("hide");$("createdRoomCodeText").textContent=S.createdRoomCode;}
+  else{$("createdRoomPanel").classList.add("hide");}
+}
+function createAndEnterRoom(){
+  if(!ensureFriendUsername())return;
+  const chosenBase=$("roomTcBaseSel").value;
+  const chosenInc=["5","3","1"].includes(chosenBase)?(Number($("roomTcIncSel").value)||0):0;
+  S.tcBase=chosenBase;S.tcInc=chosenInc;$("tcBase").value=chosenBase;$("tcInc").value=String(chosenInc);
+  const code=generateRoomCode();S.createdRoomCode=code;
+  $("createdRoomPanel").classList.remove("hide");$("createdRoomCodeText").textContent=code;
+  $("roomHubStatus").textContent=`Oda ${code} oluşturuldu. Kodu veya bağlantıyı arkadaşına gönderebilirsin.`;
+  $("roomHubStatus").className="idea-feedback ok";
+  joinRoomByCode(code,true);
+}
+function joinRoomByCode(rawCode,isCreator=false){
+  if(!ensureFriendUsername())return;
+  const code=normalizeRoomCode(rawCode);
+  if(code.length<4){
+    $("roomHubStatus").textContent="Geçerli bir oda kodu girin (en az 4 karakter).";
+    $("roomHubStatus").className="idea-feedback err";return;
+  }
+  S.mode="matchmaking";S.matched=false;S.searching=true;S.room=code;S.myColor=isCreator?"w":"b";
+  S.chats=[{who:"",text:isCreator?`Oda kodu: ${code} — Arkadaşının bu kodu girip odaya katılması bekleniyor.`:`${code} odasına bağlanılıyor...`,kind:"sys"}];
+  S.msg=isCreator?`Oda ${code} hazır • Arkadaş bekleniyor...`:`Oda ${code} bağlantısı kuruluyor...`;
+  showGameScreen("matchmaking",{soloBot:false});ensureSocket();
+  send({type:isCreator?"create_room":"join_room",room:code,clientId,username:S.username,tcBase:S.tcBase,tcInc:S.tcInc});
+}
+
+function normalizeColorQuery(str){
+  return String(str||"").trim().toLowerCase()
+    .replace(/ı/g,"i").replace(/İ/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c");
+}
+function hexToRgb(hex){
+  const clean=String(hex||"").replace("#","").trim();
+  const full=clean.length===3?clean.split("").map(x=>x+x).join(""):clean;
+  if(!/^[0-9a-fA-F]{6}$/.test(full))return{r:12,g:30,b:46};
+  return{r:parseInt(full.slice(0,2),16),g:parseInt(full.slice(2,4),16),b:parseInt(full.slice(4,6),16)};
+}
+function rgbToHex(r,g,b){
+  const c=n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,"0");
+  return `#${c(r)}${c(g)}${c(b)}`;
+}
+function mixHex(hexA,hexB,ratio){
+  const a=hexToRgb(hexA),b=hexToRgb(hexB);
+  return rgbToHex(a.r+(b.r-a.r)*ratio,a.g+(b.g-a.g)*ratio,a.b+(b.b-a.b)*ratio);
+}
+function relativeLuminance(hex){
+  const {r,g,b}=hexToRgb(hex);
+  const chan=v=>{const s=v/255;return s<=0.03928?s/12.92:Math.pow((s+0.055)/1.055,2.4);};
+  return 0.2126*chan(r)+0.7152*chan(g)+0.0722*chan(b);
+}
+function applyCustomColorTheme(hex,labelText=null,presetName=null){
+  const normHex=/^#[0-9a-fA-F]{6}$/.test(String(hex||""))?String(hex).toLowerCase():"#0c1e2e";
+  const matchedCatalog=COLOR_CATALOG.find(item=>item.hex.toLowerCase()===normHex);
+  const resolvedLabel=labelText||(matchedCatalog?matchedCatalog.name:`Özel Renk (${normHex.toUpperCase()})`);
+  S.themeHex=normHex;S.themeLabel=resolvedLabel;S.themePreset=presetName||(matchedCatalog&&matchedCatalog.preset)||"custom";
+  if(S.themePreset!=="custom"&&matchedCatalog&&matchedCatalog.preset){
+    document.body.setAttribute("data-theme",matchedCatalog.preset);document.body.style.cssText="";
+  }else{
+    document.body.setAttribute("data-theme","custom");
+    const isDark=relativeLuminance(normHex)<0.22;
+    if(isDark){
+      document.body.style.setProperty("--bg",normHex);
+      document.body.style.setProperty("--panel",mixHex(normHex,"#ffffff",0.06));
+      document.body.style.setProperty("--card",mixHex(normHex,"#388be0",0.26));
+      document.body.style.setProperty("--tx","#ffffff");
+      document.body.style.setProperty("--mu","#b8d7f5");
+      document.body.style.setProperty("--ac","#388be0");
+      document.body.style.setProperty("--ach","#2563eb");
+      document.body.style.setProperty("--bd",mixHex(normHex,"#60a5fa",0.32));
+      document.body.style.setProperty("--ls","#cbd5e1");
+      document.body.style.setProperty("--ds",mixHex(normHex,"#2563eb",0.35));
+      document.body.style.setProperty("--sel","#60a5fa");
+      document.body.style.setProperty("--menu-bg",normHex);
+      document.body.style.setProperty("--menu-card",mixHex(normHex,"#388be0",0.26));
+      document.body.style.setProperty("--menu-card-bd",mixHex(normHex,"#60a5fa",0.34));
+      document.body.style.setProperty("--menu-tx","#ffffff");
+      document.body.style.setProperty("--menu-mu","#b8d7f5");
+      document.body.style.setProperty("--menu-btn","#2c6aa0");
+      document.body.style.setProperty("--menu-pill-bg","#a3ccf4");
+      document.body.style.setProperty("--menu-pill-tx","#0a1d2e");
+    }else{
+      document.body.style.setProperty("--bg",mixHex(normHex,"#ffffff",0.68));
+      document.body.style.setProperty("--panel","#ffffff");
+      document.body.style.setProperty("--card",mixHex(normHex,"#ffffff",0.84));
+      document.body.style.setProperty("--tx","#0f172a");document.body.style.setProperty("--mu",mixHex(normHex,"#0f172a",0.45));
+      document.body.style.setProperty("--ac",normHex);document.body.style.setProperty("--ach",mixHex(normHex,"#000000",0.18));
+      document.body.style.setProperty("--bd",mixHex(normHex,"#ffffff",0.45));
+      document.body.style.setProperty("--ls",mixHex(normHex,"#ffffff",0.88));
+      document.body.style.setProperty("--ds",normHex);
+      document.body.style.setProperty("--sel",mixHex(normHex,"#000000",0.22));
+      document.body.style.setProperty("--menu-bg",mixHex(normHex,"#ffffff",0.78));
+      document.body.style.setProperty("--menu-card","#ffffff");
+      document.body.style.setProperty("--menu-card-bd",mixHex(normHex,"#ffffff",0.45));
+      document.body.style.setProperty("--menu-tx","#0f172a");document.body.style.setProperty("--menu-mu",mixHex(normHex,"#0f172a",0.45));
+      document.body.style.setProperty("--menu-btn",normHex);
+      document.body.style.setProperty("--menu-pill-bg",mixHex(normHex,"#ffffff",0.68));
+      document.body.style.setProperty("--menu-pill-tx","#0f172a");
+    }
+  }
+  const metaTheme=document.querySelector('meta[name="theme-color"]');
+  if(metaTheme)metaTheme.setAttribute("content",normHex);
+  $("customColorPicker").value=normHex;$("activeColorSwatch").style.background=normHex;
+  $("activeColorText").textContent=`${S.themeLabel} (${normHex.toUpperCase()})`;
+  if($("menuThemeCycleBtn")){
+    $("menuThemeCycleBtn").textContent=S.themePreset==="black"?"🌌":"🌑";
+  }
+  renderColorResults($("colorSearchInp").value);syncMenuLabels();
+}
+function findColorFromSearch(rawQuery){
+  const q=normalizeColorQuery(rawQuery);if(!q)return null;
+  if(/^#[0-9a-fA-F]{6}$/.test(rawQuery.trim()))return{name:`Özel Renk (${rawQuery.trim().toUpperCase()})`,hex:rawQuery.trim().toLowerCase()};
+  if(/^#[0-9a-fA-F]{3}$/.test(rawQuery.trim())){
+    const h=rawQuery.trim().slice(1).split("").map(c=>c+c).join("");
+    return{name:`Özel Renk (#${h.toUpperCase()})`,hex:"#"+h.toLowerCase()};
+  }
+  return COLOR_CATALOG.find(item=>normalizeColorQuery(item.name)===q||item.aliases.some(a=>normalizeColorQuery(a)===q))
+    ||COLOR_CATALOG.find(item=>normalizeColorQuery(item.name).includes(q)||item.aliases.some(a=>normalizeColorQuery(a).includes(q)))||null;
+}
+function renderColorResults(query=""){
+  const box=$("colorResultsList");if(!box)return;
+  const q=normalizeColorQuery(query);
+  const filtered=q?COLOR_CATALOG.filter(item=>normalizeColorQuery(item.name).includes(q)||item.aliases.some(a=>normalizeColorQuery(a).includes(q))||item.hex.toLowerCase().includes(q)):COLOR_CATALOG;
+  box.innerHTML="";
+  if(!filtered.length){
+    const d=document.createElement("div");d.className="idea-empty";d.style.gridColumn="1 / -1";
+    d.textContent="Eşleşme yok; 'Uygula' veya renk seçici ile özel renk uygulayabilirsin.";box.appendChild(d);return;
+  }
+  for(const item of filtered){
+    const btn=document.createElement("button");btn.type="button";
+    btn.className="color-chip"+(item.hex.toLowerCase()===S.themeHex.toLowerCase()?" picked":"");
+    const dot=document.createElement("span");dot.className="dot";dot.style.background=item.hex;
+    const lbl=document.createElement("span");lbl.textContent=item.name;
+    btn.appendChild(dot);btn.appendChild(lbl);
+    btn.onclick=()=>{$("colorSearchInp").value=item.name;applyCustomColorTheme(item.hex,item.name,item.preset||"custom");};
+    box.appendChild(btn);
+  }
+}
+
+function getEloRankName(elo){
+  if(elo<550)return"Yeni Başlayan";if(elo<900)return"Gelişen";if(elo<1350)return"Kulüp Seviyesi";
+  if(elo<1700)return"İleri Seviye";if(elo<1950)return"Usta Adayı";return"Usta";
+}
+function populateEloSelect(){
+  const sel=$("modalEloSel");if(!sel||sel.options.length)return;
+  for(let e=200;e<=2100;e+=50){
+    const opt=document.createElement("option");opt.value=String(e);opt.textContent=`${e} ELO (${getEloRankName(e)})`;sel.appendChild(opt);
+  }
+}
+function syncBotSetupModal(){
+  $("sideOptWhite").classList.toggle("selected",S.botSideChoice==="w");
+  $("sideOptRandom").classList.toggle("selected",S.botSideChoice==="r");
+  $("sideOptBlack").classList.toggle("selected",S.botSideChoice==="b");
+  $("botEloSlider").value=String(S.botElo);
+  $("botEloValueLabel").textContent=`ELO: ${S.botElo}`;
+  $("botEloRankLabel").textContent=getEloRankName(S.botElo);
+  $("botTcBaseSel").value=S.tcBase;
+  const incAllowed=["5","3","1"].includes(S.tcBase);
+  $("botIncGroup").classList.toggle("hide",!incAllowed);
+  if(!incAllowed){S.tcInc=0;$("tcInc").value="0";}
+  $("botTcIncSel").value=String(S.tcInc);
+  const undoBtn=$("botUndoSwitch");undoBtn.classList.toggle("on",S.botAllowUndo);undoBtn.setAttribute("aria-checked",String(S.botAllowUndo));
+  const hintBtn=$("botHintsSwitch");hintBtn.classList.toggle("on",S.botShowHints);hintBtn.setAttribute("aria-checked",String(S.botShowHints));
+}
+function openBotSetup(){
+  $("mateScreenM").classList.remove("on");S.soloBotLock=true;syncBotSetupModal();$("botSetupM").classList.add("on");
+}
+function resolveBotColorFromChoice(choice){
+  if(choice==="w")return"b";if(choice==="b")return"w";return Math.random()<0.5?"w":"b";
+}
+
+function getCurrentPerspectiveSide(){
+  if(S.mode==="bot")return opp(S.botColor);
+  if(S.mode==="matchmaking")return S.myColor;
+  return S.myColor;
+}
+
+function togglePerspectiveSide(){
+  if(S.mode==="matchmaking"&&S.matched){
+    pushChat("","Çevrimiçi eşleşmede taraf sunucu tarafından atanır.","warn");
+    return;
+  }
+  const nextSide=getCurrentPerspectiveSide()==="w"?"b":"w";
+  S.myColor=nextSide;
+  if(S.mode==="bot"){
+    S.botSideChoice=nextSide;
+    S.botColor=opp(nextSide);
+    syncBotSetupModal();
+    clearTimeout(S.timer);S.timer=null;
+    if(!S.over&&S.turn===S.botColor)scheduleBot();
+  }
+  syncSideButtons();
+  renderAll();
+}
+
+function syncSideButtons(){
+  const side=getCurrentPerspectiveSide();
+  const isBlack=side==="b";
+  const sideBtn=$("sideSwitchBtn");
+  if(sideBtn){
+    sideBtn.textContent=isBlack?"♚ Siyah":"♔ Beyaz";
+    sideBtn.classList.toggle("active-choice",isBlack);
+  }
+}
+
+function openEndOutcomeScreen(kind,meta={}){
+  if(S.endModalShown)return;S.endModalShown=true;
+  const titleEl=$("mateTitleText"),detailEl=$("mateDetailText"),kingEl=$("mateKingPiece"),drawStage=$("drawAnimStage");
+  titleEl.classList.remove("draw-title","loss-title");
+  if(kind==="draw"){
+    kingEl.classList.add("hide");drawStage.classList.remove("hide");
+    titleEl.classList.add("draw-title");titleEl.textContent="Berabere bitti";
+    detailEl.textContent=meta.reason||"Oyun beraberlikle sonuçlandı.";
+    tone(330,.18);$("mateScreenM").classList.add("on");return;
+  }
+  drawStage.classList.add("hide");kingEl.classList.remove("hide");
+  const loserSide=meta.loserSide||"b",winnerSide=opp(loserSide);
+  kingEl.textContent=G[loserSide+"K"];kingEl.className="mate-king "+(loserSide==="w"?"w":"b");
+  kingEl.style.animation="none";void kingEl.offsetWidth;kingEl.style.animation="";
+  if(kind==="loss"){
+    titleEl.classList.add("loss-title");titleEl.textContent=meta.title||"Mağlubiyet! Şahınız devrildi";
+    detailEl.textContent=meta.detail||`${winnerSide==="w"?"Beyaz":"Siyah"} kazandı.`;tone(180,.25);
+  }else if(S.mode==="bot"){
+    const humanWon=winnerSide!==S.botColor;
+    titleEl.textContent=humanWon?"Tebrikler! Şah Mat ile kazandınız":"Şah Mat! Bilgisayar kazandı";
+    if(!humanWon)titleEl.classList.add("loss-title");
+    detailEl.textContent=humanWon?`${S.botElo} ELO rakibini mat ettiniz.`:`${winnerSide==="w"?"Beyaz":"Siyah"} taşlarla şah mat gerçekleşti.`;
+    tone(humanWon?660:200,.22);
+  }else if(S.mode==="matchmaking"){
+    const playerWon=winnerSide===S.myColor;
+    titleEl.textContent=playerWon?"Tebrikler! Şah Mat ile kazandınız":"Şah Mat! Rakibiniz kazandı";
+    if(!playerWon)titleEl.classList.add("loss-title");
+    detailEl.textContent=`Kazanan taraf: ${winnerSide==="w"?"Beyaz":"Siyah"}.`;
+    tone(playerWon?660:200,.22);
+  }else{
+    titleEl.textContent=`Tebrikler! Şah Mat ile ${winnerSide==="w"?"Beyaz":"Siyah"} kazandı`;
+    detailEl.textContent=`${loserSide==="w"?"Beyaz":"Siyah"} şah devrildi.`;tone(660,.22);
+  }
+  $("mateScreenM").classList.add("on");
+}
+
+function syncOnlineSetupModal(){
+  $("onlineTcBaseSel").value=S.tcBase;
+  const incAllowed=["5","3","1"].includes(S.tcBase);
+  $("onlineIncGroup").classList.toggle("hide",!incAllowed);
+  if(!incAllowed){S.tcInc=0;$("tcInc").value="0";}
+  $("onlineTcIncSel").value=String(S.tcInc);
+}
+function openOnlineSetup(){
+  if(S.screen!=="game")S.mode="matchmaking";
+  S.soloBotLock=false;syncOnlineSetupModal();$("onlineSetupM").classList.add("on");
+}
+function showMenuScreen(){
+  if(S.mode==="matchmaking"&&S.matched&&!S.over&&S.screen==="game"){
+    openConfirmModal("Oyundan Çık","Menüye dönersen oyunu terk etmiş sayılırsın. Emin misin?",()=>{send({type:"resign"});leaveToMenu();});
+    return;
+  }
+  leaveToMenu();
+}
+function leaveToMenu(){
+  $("mateScreenM").classList.remove("on");
+  if(S.searching)cancelMatchmaking();
+  S.matched=false;S.searching=false;S.room="";S.mode="pvp";
+  S.manualDisconnect=!S.isOwnerAuthenticated;
+  if(!S.isOwnerAuthenticated)clearReconnectTimer();
+  clearInterval(clockInt);clockInt=null;clearTimeout(S.timer);S.timer=null;
+  S.screen="menu";S.soloBotLock=false;document.body.classList.remove("pvp-clean-mode");
+  hideAllPrimaryScreens();$("menuScreen").classList.remove("hide");
+  replayAnim($("menuScreen"),"menu-screen");syncMenuLabels();syncSideButtons();
+}
+function showGameScreen(targetMode=null,options={}){
+  S.screen="game";S.soloBotLock=Boolean(options.soloBot);S.manualDisconnect=false;
+  hideAllPrimaryScreens();$("gameScreen").classList.remove("hide");
+  replayAnim($("gameScreen"),"app");
+  if(targetMode)S.mode=targetMode;
+  document.body.classList.toggle("pvp-clean-mode",S.mode==="pvp"&&!S.soloBotLock);
+  resetGame(Boolean(options.skipReset));
+}
+function syncMenuLabels(){
+  populateEloSelect();
+  $("modalEloSel").value=String(S.botElo);$("modalTcSel").value=S.tcBase;
+  $("modalSoundToggle").textContent="Ses: "+(S.sound?"Açık":"Kapalı");
+}
+
+function setWishFeedback(msg,isErr=false){
+  const el=$("wishFeedback");if(!el)return;
+  el.textContent=msg||"";el.className="idea-feedback"+(msg?(isErr?" err":" ok"):"");
+}
+function addWishUnique(txt){
+  const clean=String(txt||"").trim().slice(0,180);if(!clean)return false;
+  if(!S.wishes.includes(clean)){S.wishes.push(clean);S.wishes=S.wishes.slice(-200);return true;}
+  return false;
+}
+function renderWishes(){
+  const el=$("wishList");if(!el)return;el.innerHTML="";
+  if(!Array.isArray(S.wishes))S.wishes=[];
+  if(!S.isOwnerAuthenticated){
+    const d=document.createElement("div");d.className="idea-empty";d.textContent="İstekler yalnızca sunucu sahibi anahtarıyla giriş yapıldığında görüntülenir.";el.appendChild(d);return;
+  }
+  if(!S.wishes.length){
+    const d=document.createElement("div");d.className="idea-empty";d.textContent="Sunucuda kayıtlı öneri bulunmuyor.";el.appendChild(d);return;
+  }
+  for(let i=S.wishes.length-1;i>=0;i--){
+    const d=document.createElement("div");d.className="idea-item";d.textContent="• "+S.wishes[i];el.appendChild(d);
+  }
+}
+function openConfirmModal(title,desc,onYes,onNo=null){
+  S.pendingConfirm={onYes,onNo};$("confirmTitle").textContent=title;$("confirmDesc").textContent=desc;$("confirmM").classList.add("on");
+}
+function closeConfirmModal(accepted){
+  $("confirmM").classList.remove("on");const cb=S.pendingConfirm;S.pendingConfirm=null;
+  if(!cb)return;if(accepted&&typeof cb.onYes==="function")cb.onYes();if(!accepted&&typeof cb.onNo==="function")cb.onNo();
+}
+function supportsIncrement(){return ["5","3","1"].includes(S.tcBase);}
+function pvpSupportsIncrement(){return ["5","3","1"].includes(S.pvpTcBase);}
+function formatClock(sec){
+  if(sec===null||sec===undefined)return"--:--";
+  const s=Math.max(0,Math.ceil(sec));
+  return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+}
+function endGameWithMessage(text){
+  if(S.over)return;S.over=true;S.claimableDraw=null;S.hintMove=null;S.msg=text;
+  clearInterval(clockInt);clockInt=null;clearTimeout(S.timer);S.timer=null;renderAll();
+}
+function finishByTimeout(loserSide){
+  if(S.over)return;
+  const loser=loserSide==="w"?"Beyaz":"Siyah",winner=loserSide==="w"?"Siyah":"Beyaz";
+  S.over=true;S.claimableDraw=null;S.hintMove=null;S.msg=`Süre bitti! ${loser} süresini aştı, ${winner} kazandı.`;
+  clearInterval(clockInt);clockInt=null;clearTimeout(S.timer);S.timer=null;renderAll();
+  const humanLost=(S.mode==="bot"&&loserSide!==S.botColor)||(S.mode==="matchmaking"&&loserSide===S.myColor);
+  setTimeout(()=>openEndOutcomeScreen(humanLost?"loss":"mate",{loserSide,title:humanLost?"Süre Doldu! Mağlubiyet":"Tebrikler! Süre Doldu, Kazandınız",detail:`${loser} süresini aştı, ${winner} kazandı.`}),200);
+}
+function resignGame(side=null,fromRemote=false){
+  if(S.over)return;
+  if(isPvpActive())return;
+  if(!fromRemote&&S.mode==="matchmaking"&&S.matched){
+    if(!ws||ws.readyState!==WebSocket.OPEN)pushChat("","Bağlantı yok, yeniden bağlanılıyor...","warn");
+    send({type:"resign"});return;
+  }
+  const resigner=side||(S.mode==="matchmaking"?S.myColor:S.turn);
+  const loserName=resigner==="w"?"Beyaz":"Siyah",winnerName=resigner==="w"?"Siyah":"Beyaz";
+  S.over=true;S.claimableDraw=null;S.hintMove=null;S.msg=`${loserName} oyunu terk etti! ${winnerName} kazandı.`;
+  clearInterval(clockInt);clockInt=null;clearTimeout(S.timer);S.timer=null;renderAll();
+  const isPlayerLoss=(S.mode==="bot"&&resigner!==S.botColor)||(S.mode==="matchmaking"&&resigner===S.myColor);
+  setTimeout(()=>openEndOutcomeScreen(isPlayerLoss?"loss":"mate",{loserSide:resigner,title:isPlayerLoss?"Oyunu Terk Ettiniz! Mağlubiyet":`${winnerName} Kazandı`,detail:`${loserName} terk etti, ${winnerName} kazandı.`}),200);
+}
+
+function isPvpActive(){return S.mode==="pvp"&&!S.soloBotLock;}
+
+function applyPvpClockSelection(baseVal,incVal){
+  S.pvpTcBase=baseVal||"none";
+  const incOk=["5","3","1"].includes(S.pvpTcBase);
+  S.pvpTcInc=incOk?(Number(incVal)||0):0;
+  $("pvpTcBaseSel").value=S.pvpTcBase;
+  $("pvpTcIncSel").classList.toggle("hide",!incOk);
+  if(!incOk)S.pvpTcInc=0;
+  $("pvpTcIncSel").value=String(S.pvpTcInc);
+  if(S.pvpTcBase==="none"){
+    S.pvpClockEnabled=false;S.pvpClockW=null;S.pvpClockB=null;S.lastTickMs=null;
+    clearInterval(clockInt);clockInt=null;
+  }else{
+    const sec=Number(S.pvpTcBase)*60;
+    S.pvpClockEnabled=true;S.pvpClockW=sec;S.pvpClockB=sec;S.lastTickMs=Date.now();
+    startClockTicker();
+  }
+  renderPvpClocks();
+}
+
+function renderPvpClocks(){
+  const bar=$("pvpClockBar");
+  if(!bar)return;
+  const show=isPvpActive();
+  bar.classList.toggle("hide",!show);
+  if(!show)return;
+  $("pvpClockToggleBtn").textContent=(S.pvpClockEnabled||S.pvpPickerOpen)?"Süreyi Kapat":"Süre Ekle";
+  $("pvpClockPickers").classList.toggle("hide",!S.pvpClockEnabled&&!S.pvpPickerOpen);
+  const incOk=["5","3","1"].includes(S.pvpTcBase);
+  $("pvpTcIncSel").classList.toggle("hide",!incOk);
+  const clocksActive=S.pvpClockEnabled&&S.pvpTcBase!=="none"&&S.pvpClockW!==null&&S.pvpClockB!==null;
+  $("pvpDualClocks").classList.toggle("hide",!clocksActive);
+  if(clocksActive){
+    $("pvpClkW").textContent="♔ "+formatClock(S.pvpClockW);
+    $("pvpClkB").textContent="♚ "+formatClock(S.pvpClockB);
+    $("pvpClkW").classList.toggle("active",!S.over&&S.turn==="w");
+    $("pvpClkB").classList.toggle("active",!S.over&&S.turn==="b");
+  }
+}
+
+function syncClockDelta(){
+  if(S.over||S.promo)return;
+  if(isPvpActive()&&S.pvpClockEnabled&&S.pvpClockW!==null&&S.pvpClockB!==null){
+    const now=Date.now();
+    if(!S.lastTickMs){S.lastTickMs=now;return;}
+    const elapsed=(now-S.lastTickMs)/1000;S.lastTickMs=now;
+    if(elapsed<=0)return;
+    if(S.turn==="w")S.pvpClockW=Math.max(0,S.pvpClockW-elapsed);
+    else S.pvpClockB=Math.max(0,S.pvpClockB-elapsed);
+    if(S.pvpClockW<=0||S.pvpClockB<=0)finishByTimeout(S.pvpClockW<=0?"w":"b");
+    return;
+  }
+  if(S.clockW===null||S.clockB===null)return;
+  if(S.mode==="matchmaking"&&!S.matched)return;
+  const now=Date.now();
+  if(!S.lastTickMs){S.lastTickMs=now;return;}
+  const elapsed=(now-S.lastTickMs)/1000;S.lastTickMs=now;
+  if(elapsed<=0)return;
+  if(S.turn==="w")S.clockW=Math.max(0,S.clockW-elapsed);else S.clockB=Math.max(0,S.clockB-elapsed);
+  if(S.mode!=="matchmaking"&&(S.clockW<=0||S.clockB<=0))finishByTimeout(S.clockW<=0?"w":"b");
+}
+function startClockTicker(){
+  clearInterval(clockInt);clockInt=null;
+  if(isPvpActive()){
+    if(!S.pvpClockEnabled||S.pvpTcBase==="none"||S.over)return;
+    S.lastTickMs=Date.now();
+    clockInt=setInterval(()=>{syncClockDelta();renderPvpClocks();},250);
+    return;
+  }
+  const timed=(S.mode==="bot"||S.mode==="matchmaking")&&S.tcBase!=="none";
+  if(!timed||S.over)return;
+  S.lastTickMs=Date.now();
+  clockInt=setInterval(()=>{syncClockDelta();renderClocks();},250);
+}
+function initClocks(){
+  clearInterval(clockInt);clockInt=null;
+  if(isPvpActive()){
+    if(S.pvpClockEnabled&&S.pvpTcBase!=="none"){
+      const sec=Number(S.pvpTcBase)*60;
+      S.pvpClockW=sec;S.pvpClockB=sec;S.lastTickMs=Date.now();
+      renderPvpClocks();startClockTicker();
+    }else{
+      renderPvpClocks();
+    }
+    return;
+  }
+  const timed=(S.mode==="bot"||S.mode==="matchmaking")&&S.tcBase!=="none";
+  if(!timed){S.clockW=null;S.clockB=null;S.lastTickMs=null;renderClocks();return;}
+  const baseSec=Number(S.tcBase)*60;
+  S.clockW=baseSec;S.clockB=baseSec;S.lastTickMs=Date.now();
+  renderClocks();startClockTicker();
+}
+function renderClocks(){
+  const timed=(S.mode==="bot"||S.mode==="matchmaking")&&S.tcBase!=="none";
+  const fsActive=isNativeFullscreen()||S.pseudoFs;
+  const onlineLocked=S.mode==="matchmaking"&&(S.searching||S.matched);
+  $("timeBar").classList.toggle("hide",!(timed||fsActive)||S.mode==="pvp");
+  $("tcBase").disabled=onlineLocked;$("tcInc").disabled=onlineLocked;
+  $("incWrap").classList.toggle("hide",!supportsIncrement());
+  $("clkW").classList.toggle("hide",!timed);$("clkB").classList.toggle("hide",!timed);
+  if(!timed)return;
+  $("clkW").textContent=`Beyaz: ${formatClock(S.clockW)}`;$("clkB").textContent=`Siyah: ${formatClock(S.clockB)}`;
+  $("clkW").classList.toggle("active",!S.over&&S.turn==="w");$("clkB").classList.toggle("active",!S.over&&S.turn==="b");
+}
+function ensureAudio(){
+  try{
+    const A=window.AudioContext||window.webkitAudioContext;
+    if(!A)return null;
+    if(!actx)actx=new A();
+    if(actx.state==="suspended")actx.resume().catch(()=>{});
+    return actx.state==="running"?actx:null;
+  }catch(_){return null;}
+}
+function tone(f=440,d=.08){
+  if(!S.sound)return;
+  try{
+    const ctx=ensureAudio();if(!ctx)return;
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="triangle";o.frequency.value=f;
+    g.gain.setValueAtTime(.08,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(_){}
+}
+const clone=b=>isValidBoardMatrix(b)?b.map(r=>r.slice()):initBoard(),inB=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+const col=p=>p?p[0]:null,typ=p=>p?p[1]:null,opp=c=>c==="w"?"b":"w",pos=()=>({board:ensureBoardReady(),turn:S.turn,castling:S.castling,ep:S.ep});
+function findKing(b,c){
+  if(!isValidBoardMatrix(b))return null;
+  for(let r=0;r<8;r++)for(let k=0;k<8;k++)if(b[r][k]===c+"K")return{row:r,col:k};
+  return null;
+}
+const KN=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+function attacked(b,tr,tc,by){
+  if(!isValidBoardMatrix(b))return false;
+  const pr=by==="w"?tr+1:tr-1;
+  for(const dc of[-1,1])if(inB(pr,tc+dc)&&b[pr][tc+dc]===by+"P")return true;
+  for(const[dr,dc]of KN){const r=tr+dr,c=tc+dc;if(inB(r,c)&&b[r][c]===by+"N")return true;}
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const r=tr+dr,c=tc+dc;if(inB(r,c)&&b[r][c]===by+"K")return true;}
+  for(const[dr,dc,ts]of[[-1,0,"RQ"],[1,0,"RQ"],[0,-1,"RQ"],[0,1,"RQ"],[-1,-1,"BQ"],[-1,1,"BQ"],[1,-1,"BQ"],[1,1,"BQ"]]){
+    let r=tr+dr,c=tc+dc;
+    while(inB(r,c)){const p=b[r][c];if(p){if(col(p)===by&&ts.includes(typ(p)))return true;break;}r+=dr;c+=dc;}
+  }
+  return false;
+}
+function inCheck(b,c){const k=findKing(b,c);return !k||attacked(b,k.row,k.col,opp(c));}
+function canCaptureTarget(b,tr,tc,moverColor){const tg=b[tr]?.[tc];return Boolean(tg&&col(tg)!==moverColor&&typ(tg)!=="K");}
+function pseudo(b,r,c,cast,ep){
+  if(!isValidBoardMatrix(b))return[];
+  const piece=b[r]?.[c];if(!piece)return[];
+  const color=col(piece),t=typ(piece),out=[];
+  const add=(tr,tc,x={})=>{
+    if(x.isEp){const capP=b[x.capRow]?.[x.capCol];if(!capP||typ(capP)==="K")return;}
+    else if(b[tr]?.[tc]&&!canCaptureTarget(b,tr,tc,color))return;
+    out.push({fromRow:r,fromCol:c,toRow:tr,toCol:tc,piece,captured:b[tr]?.[tc]||null,...x});
+  };
+  if(t==="P"){
+    const dir=color==="w"?-1:1,start=color==="w"?6:1,pr=color==="w"?0:7,one=r+dir;
+    const addP=(tr,tc)=>{if(tr===pr)for(const p of"QRBN")add(tr,tc,{promotion:p});else add(tr,tc);};
+    if(inB(one,c)&&!b[one][c]){addP(one,c);if(r===start&&!b[r+2*dir][c])add(r+2*dir,c,{newEp:{row:one,col:c}});}
+    for(const dc of[-1,1]){
+      const nc=c+dc;if(!inB(one,nc))continue;
+      const tg=b[one][nc];if(tg&&col(tg)!==color)addP(one,nc);
+      if(ep&&ep.row===one&&ep.col===nc&&b[r][nc]===opp(color)+"P")add(one,nc,{isEp:true,capRow:r,capCol:nc,captured:b[r][nc]});
+    }
+  }else if(t==="N"){
+    for(const[dr,dc]of KN){const nr=r+dr,nc=c+dc;if(inB(nr,nc)&&col(b[nr][nc])!==color)add(nr,nc);}
+  }else if(t==="K"){
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const nr=r+dr,nc=c+dc;if(inB(nr,nc)&&col(b[nr][nc])!==color)add(nr,nc);}
+    const home=color==="w"?7:0,en=opp(color);
+    if(r===home&&c===4&&!attacked(b,home,4,en)){
+      if(cast[color+"K"]&&!b[home][5]&&!b[home][6]&&b[home][7]===color+"R"&&!attacked(b,home,5,en)&&!attacked(b,home,6,en))add(home,6,{castle:"K",rf:7,rt:5});
+      if(cast[color+"Q"]&&!b[home][1]&&!b[home][2]&&!b[home][3]&&b[home][0]===color+"R"&&!attacked(b,home,3,en)&&!attacked(b,home,2,en))add(home,2,{castle:"Q",rf:0,rt:3});
+    }
+  }else{
+    const dirs=[];
+    if(t!=="R")dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+    if(t!=="B")dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+    for(const[dr,dc]of dirs){let nr=r+dr,nc=c+dc;while(inB(nr,nc)){const tg=b[nr][nc];if(!tg)add(nr,nc);else{if(col(tg)!==color)add(nr,nc);break;}nr+=dr;nc+=dc;}}
+  }
+  return out;
+}
+function applyMove(p,m){
+  const b=clone(p.board),cast={...(p.castling||{wK:1,wQ:1,bK:1,bQ:1})},mp=b[m.fromRow]?.[m.fromCol],mc=col(mp);
+  if(!mp)return{board:b,turn:opp(p.turn||"w"),castling:cast,ep:null};
+  b[m.fromRow][m.fromCol]=null;if(m.isEp&&b[m.capRow])b[m.capRow][m.capCol]=null;
+  b[m.toRow][m.toCol]=m.promotion?mc+m.promotion:mp;
+  if(m.castle){const h=mc==="w"?7:0;b[h][m.rt]=b[h][m.rf];b[h][m.rf]=null;}
+  if(mp==="wK"){cast.wK=0;cast.wQ=0;}if(mp==="bK"){cast.bK=0;cast.bQ=0;}
+  const touch=(r,c)=>{if(r===7&&c===7)cast.wK=0;if(r===7&&c===0)cast.wQ=0;if(r===0&&c===7)cast.bK=0;if(r===0&&c===0)cast.bQ=0;};
+  touch(m.fromRow,m.fromCol);touch(m.toRow,m.toCol);
+  return{board:b,turn:opp(p.turn),castling:cast,ep:m.newEp||null};
+}
+function legalMoves(p,color){
+  if(!isValidBoardMatrix(p?.board))return[];
+  const out=[];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(col(p.board[r][c])===color)for(const m of pseudo(p.board,r,c,p.castling||{wK:1,wQ:1,bK:1,bQ:1},p.ep||null)){
+    const next=applyMove(p,m);if(findKing(next.board,color)&&!inCheck(next.board,color))out.push(m);
+  }
+  return out;
+}
+const legalFrom=(p,r,c)=>col(p.board?.[r]?.[c])!==p.turn?[]:legalMoves(p,p.turn).filter(m=>m.fromRow===r&&m.fromCol===c);
+const alg=(r,c)=>FILES[c]+(8-r);
+function posKey(p){
+  const b=ensureBoardReady();
+  return b.map(r=>r.map(x=>x||"-").join("")).join("/")+(p.turn||"w")+Object.values(p.castling||{wK:1,wQ:1,bK:1,bQ:1}).join("")+(p.ep&&epCapturable(p)?alg(p.ep.row,p.ep.col):"");
+}
+function epCapturable(p){return legalMoves(p,p.turn).some(m=>m.isEp);}
+function makeSAN(before,m,after){
+  if(m.castle)return(m.castle==="K"?"O-O":"O-O-O")+suffix(after);
+  const t=typ(m.piece),cap=!!(m.captured||m.isEp),dest=alg(m.toRow,m.toCol);
+  let s="";
+  if(t==="P"){s=cap?FILES[m.fromCol]+"x"+dest:dest;if(m.promotion)s+="="+m.promotion;}
+  else{
+    s=t;
+    const amb=legalMoves(before,before.turn).filter(x=>typ(x.piece)===t&&x.toRow===m.toRow&&x.toCol===m.toCol&&(x.fromRow!==m.fromRow||x.fromCol!==m.fromCol));
+    if(amb.length){
+      if(!amb.some(x=>x.fromCol===m.fromCol))s+=FILES[m.fromCol];
+      else if(!amb.some(x=>x.fromRow===m.fromRow))s+=8-m.fromRow;
+      else s+=alg(m.fromRow,m.fromCol);
+    }
+    if(cap)s+="x";s+=dest;
+  }
+  return s+suffix(after);
+}
+function suffix(after){return !inCheck(after.board,after.turn)?"":(legalMoves(after,after.turn).length===0?"#":"+");}
+function insufficient(b){
+  if(!isValidBoardMatrix(b))return false;
+  const minors=[];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const p=b[r][c];if(!p)continue;const t=typ(p);if(t==="K")continue;
+    if(t==="Q"||t==="R"||t==="P")return false;
+    minors.push({color:col(p),type:t,sq:(r+c)%2});
+  }
+  if(!minors.length)return true;
+  if(minors.length===1&&(minors[0].type==="B"||minors[0].type==="N"))return true;
+  if(minors.length===2&&minors[0].type==="B"&&minors[1].type==="B"&&minors[0].sq===minors[1].sq)return true;
+  return false;
+}
+function evalBoard(b,bc){
+  if(!isValidBoardMatrix(b))return 0;
+  let s=0;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(!p)continue;const t=typ(p),v=V[t]+PST[t][col(p)==="w"?r:7-r][c];s+=col(p)===bc?v:-v;}
+  return s;
+}
+function evaluatePosition(p,perspectiveColor,depth,alpha,beta){
+  const legal=legalMoves(p,p.turn);
+  if(!legal.length)return inCheck(p.board,p.turn)?(p.turn===perspectiveColor?-99999-depth:99999+depth):0;
+  if(insufficient(p.board)||depth<=0)return evalBoard(p.board,perspectiveColor);
+  const maximizing=p.turn===perspectiveColor;
+  const ordered=legal.slice().sort((a,b)=>order(b)-order(a));
+  if(maximizing){
+    let best=-Infinity;
+    for(const m of ordered){const val=evaluatePosition(applyMove(p,m),perspectiveColor,depth-1,alpha,beta);if(val>best)best=val;if(best>alpha)alpha=best;if(beta<=alpha)break;}
+    return best;
+  }else{
+    let best=Infinity;
+    for(const m of ordered){const val=evaluatePosition(applyMove(p,m),perspectiveColor,depth-1,alpha,beta);if(val<best)best=val;if(best<beta)beta=best;if(beta<=alpha)break;}
+    return best;
+  }
+}
+function computeBestMoveForSide(p,side,depth=2){
+  const legal=legalMoves(p,side);if(!legal.length)return null;
+  const ordered=legal.slice().sort((a,b)=>order(b)-order(a));
+  let best=ordered[0],bestScore=-Infinity;
+  for(const m of ordered){
+    const score=evaluatePosition(applyMove(p,m),side,Math.max(0,depth-1),-Infinity,Infinity)+order(m)*0.05;
+    if(score>bestScore){bestScore=score;best=m;}
+  }
+  return best;
+}
+function triggerMoveHint(){
+  if(S.over||!S.botShowHints||S.mode!=="bot")return;
+  const humanSide=opp(S.botColor);if(S.turn!==humanSide)return;
+  const best=computeBestMoveForSide(pos(),humanSide,2);if(!best)return;
+  S.hintMove=best;
+  S.msg=`İpucu: ${alg(best.fromRow,best.fromCol)} → ${alg(best.toRow,best.toCol)} hamlesini değerlendir.`;
+  renderBoard();
+}
+function analyzeMove(before,m,after,san){
+  const mover=before.turn;
+  const allLegals=legalMoves(before,mover);
+  const topCandidates=allLegals.map(cand=>({cand,quick:evalBoard(applyMove(before,cand).board,mover)+order(cand)*0.15})).sort((a,b)=>b.quick-a.quick).slice(0,6).map(x=>x.cand);
+  if(!topCandidates.some(x=>x.fromRow===m.fromRow&&x.fromCol===m.fromCol&&x.toRow===m.toRow&&x.toCol===m.toCol&&(x.promotion||null)===(m.promotion||null)))topCandidates.push(m);
+  let bestBeforeScore=-Infinity,actualScore=-Infinity;
+  for(const cand of topCandidates){
+    const cScore=evaluatePosition(applyMove(before,cand),mover,1,-Infinity,Infinity);
+    const isActual=(cand.fromRow===m.fromRow&&cand.fromCol===m.fromCol&&cand.toRow===m.toRow&&cand.toCol===m.toCol&&(cand.promotion||null)===(m.promotion||null));
+    if(isActual)actualScore=cScore;
+    if(cScore>bestBeforeScore)bestBeforeScore=cScore;
+  }
+  const diff=actualScore-bestBeforeScore;
+  if(diff<=-320)return{symbol:"??",cls:"b-blunder",label:"Büyük Hata (??)",detail:`${san}: Ciddi konum kaybı.`};
+  if(diff<=-150)return{symbol:"?",cls:"b-mistake",label:"Hata (?)",detail:`${san}: Daha iyi hamle vardı.`};
+  if(diff<=-65)return{symbol:"?!",cls:"b-inaccuracy",label:"Şüpheli Hamle (?!)",detail:`${san}: Küçük taviz.`};
+  if(actualScore>=bestBeforeScore-15&&(m.captured&&V[typ(m.captured)]>=300||san.includes("+")||san.includes("#")))return{symbol:"!",cls:"b-great",label:"İyi Hamle (!)",detail:`${san}: Güçlü hamle.`};
+  return{symbol:"",cls:"",label:"Normal Hamle",detail:`${san}: Standart hamle.`};
+}
+function makeSnapshot(){
+  return{board:clone(S.board),turn:S.turn,castling:{...S.castling},ep:S.ep?{...S.ep}:null,last:S.last?{...S.last,analysis:S.last.analysis?{...S.last.analysis}:null}:null,hist:Array.isArray(S.hist)?S.hist.map(x=>({...x})):[],capW:Array.isArray(S.capW)?S.capW.slice():[],capB:Array.isArray(S.capB)?S.capB.slice():[],over:S.over,msg:S.msg,half:S.half,keys:Array.isArray(S.keys)?S.keys.slice():[],claimableDraw:S.claimableDraw,
+    clockW:S.clockW,clockB:S.clockB,pvpClockW:S.pvpClockW,pvpClockB:S.pvpClockB};
+}
+function restoreSnapshot(snap){
+  if(!snap)return;
+  S.board=clone(snap.board);S.turn=snap.turn==="b"?"b":"w";S.castling={...(snap.castling||{wK:1,wQ:1,bK:1,bQ:1})};S.ep=snap.ep?{...snap.ep}:null;
+  S.sel=null;S.hintMove=null;S.last=snap.last?{...snap.last,analysis:snap.last.analysis?{...snap.last.analysis}:null}:null;
+  S.hist=Array.isArray(snap.hist)?snap.hist.map(x=>({...x})):[];S.capW=Array.isArray(snap.capW)?snap.capW.slice():[];S.capB=Array.isArray(snap.capB)?snap.capB.slice():[];
+  S.over=Boolean(snap.over);S.msg=snap.msg||"Oyun Devam Ediyor";S.half=snap.half||0;S.keys=Array.isArray(snap.keys)?snap.keys.slice():[];S.claimableDraw=snap.claimableDraw||null;
+  if("clockW" in snap){S.clockW=snap.clockW;S.clockB=snap.clockB;S.pvpClockW=snap.pvpClockW;S.pvpClockB=snap.pvpClockB;S.lastTickMs=Date.now();}
+  if(!S.over&&(S.mode==="bot"||S.mode==="matchmaking")&&S.tcBase!=="none")startClockTicker();
+}
+function rebuildCapturedFromBoard(board){
+  const b=isValidBoardMatrix(board)?board:ensureBoardReady();
+  const init={P:8,R:2,N:2,B:2,Q:1},cur={w:{P:0,R:0,N:0,B:0,Q:0},b:{P:0,R:0,N:0,B:0,Q:0}};
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p[1]!=="K")cur[p[0]][p[1]]++;}
+  const capW=[],capB=[];
+  for(const color of["w","b"]){
+    let promoted=0;for(const t of"RNBQ")promoted+=Math.max(0,cur[color][t]-init[t]);
+    for(const t of"PRNBQ"){const lost=t==="P"?Math.max(0,8-cur[color].P-promoted):Math.max(0,init[t]-cur[color][t]);for(let i=0;i<lost;i++)(color==="b"?capW:capB).push(color+t);}
+  }
+  S.capW=capW;S.capB=capB;
+}
+function applyServerState(st){
+  if(!st||!isValidBoardMatrix(st.board))return;
+  S.board=clone(st.board);S.turn=st.turn==="b"?"b":"w";S.castling=st.castling||{wK:1,wQ:1,bK:1,bQ:1};
+  S.ep=st.ep||null;
+  if(typeof st.half==="number")S.half=st.half;
+  if("over" in st)S.over=Boolean(st.over);
+  if(Array.isArray(st.keys))S.keys=st.keys.slice();
+  if(st.tcBase)S.tcBase=String(st.tcBase);if(st.tcInc!==undefined)S.tcInc=Number(st.tcInc)||0;
+  if(st.msg)S.msg=st.msg;if("claimableDraw" in st)S.claimableDraw=st.claimableDraw||null;
+  if(typeof st.clockW==="number")S.clockW=st.clockW;if(typeof st.clockB==="number")S.clockB=st.clockB;
+  S.lastTickMs=Date.now();rebuildCapturedFromBoard(S.board);
+  if(S.over){clearInterval(clockInt);clockInt=null;clearTimeout(S.timer);S.timer=null;}
+  else if((S.mode==="bot"||S.mode==="matchmaking")&&S.tcBase!=="none")startClockTicker();
+}
+function executeMove(m,remote=false){
+  if(S.over||!m)return;syncClockDelta();if(S.over)return;
+  if(S.mode==="matchmaking"&&!remote){if(!S.matched||S.turn!==S.myColor)return;send({type:"move",move:m});return;}
+  const mover=S.turn;S.snapshots.push(makeSnapshot());S.redoStack=[];S.hintMove=null;
+  const before=pos(),after=applyMove(before,m),san=makeSAN(before,m,after),analysis=analyzeMove(before,m,after,san);
+  if(m.captured){(mover==="w"?S.capW:S.capB).push(m.captured);tone(620,.09);}else tone(390,.06);
+  S.half=(typ(m.piece)==="P"||m.captured)?0:S.half+1;
+  S.board=after.board;S.turn=after.turn;S.castling=after.castling;S.ep=after.ep;S.sel=null;
+  S.last={fromRow:m.fromRow,fromCol:m.fromCol,toRow:m.toRow,toCol:m.toCol,analysis};
+  S.hist.push({san,move:m,analysis});S.keys.push(posKey(pos()));
+  if(isPvpActive()&&S.pvpClockEnabled&&pvpSupportsIncrement()&&S.pvpTcInc>0){
+    if(mover==="w"&&S.pvpClockW!==null)S.pvpClockW+=S.pvpTcInc;
+    if(mover==="b"&&S.pvpClockB!==null)S.pvpClockB+=S.pvpTcInc;
+  }
+  if((S.mode==="bot"||S.mode==="matchmaking")&&S.tcBase!=="none"&&supportsIncrement()&&S.tcInc>0){
+    if(mover==="w"&&S.clockW!==null)S.clockW+=S.tcInc;
+    if(mover==="b"&&S.clockB!==null)S.clockB+=S.tcInc;
+  }
+  S.lastTickMs=Date.now();
+  evalEnd();renderAll();scheduleBot();
+}
+function countRepetitions(){
+  if(!Array.isArray(S.keys)||!S.keys.length)return 0;
+  const lastKey=S.keys[S.keys.length-1];
+  return lastKey?S.keys.filter(k=>k===lastKey).length:0;
+}
+function evalEnd(){
+  const b=ensureBoardReady();
+  const p=pos(),legal=legalMoves(p,S.turn),chk=inCheck(b,S.turn),reps=countRepetitions();
+  S.claimableDraw=null;
+  if(!legal.length){
+    S.over=true;S.hintMove=null;clearInterval(clockInt);clockInt=null;
+    if(chk){const loserSide=S.turn;S.msg=`Şah Mat! ${loserSide==="w"?"Siyah":"Beyaz"} kazandı.`;setTimeout(()=>openEndOutcomeScreen("mate",{loserSide}),260);}
+    else{S.msg="Pat! Oyun berabere bitti.";setTimeout(()=>openEndOutcomeScreen("draw",{reason:"Pat ile oyun berabere bitti."}),240);}
+    return;
+  }
+  if(insufficient(b)||reps>=5||S.half>=150){
+    S.over=true;S.hintMove=null;S.msg="Berabere.";clearInterval(clockInt);clockInt=null;
+    setTimeout(()=>openEndOutcomeScreen("draw",{reason:"Berabere kuralı gerçekleşti."}),240);return;
+  }
+  S.over=false;
+  if(reps>=3){S.claimableDraw="threefold";S.msg="Üç kez tekrar oluştu — beraberlik talep edebilirsin.";}
+  else if(S.half>=100){S.claimableDraw="fifty";S.msg="50 hamle kuralı sağlandı — beraberlik talep edebilirsin.";}
+  else S.msg=chk?(S.turn==="w"?"Beyaz Şah Çekildi!":"Siyah Şah Çekildi!"):"Oyun Devam Ediyor";
+}
+function claimDraw(){
+  if(S.over||isPvpActive())return;
+  if(S.mode==="matchmaking"&&S.matched){send({type:"claim_draw"});return;}
+  if(!S.claimableDraw)return;
+  S.over=true;S.claimableDraw=null;S.hintMove=null;S.msg="Beraberlik talep edildi!";
+  clearInterval(clockInt);clockInt=null;clearTimeout(S.timer);S.timer=null;renderAll();
+  setTimeout(()=>openEndOutcomeScreen("draw",{reason:"Beraberlik ile sonuçlandı."}),200);
+}
+function canInteract(){
+  if(S.over||S.promo)return false;
+  if(S.mode==="bot"&&S.turn===S.botColor)return false;
+  if(S.mode==="matchmaking"&&(!S.matched||S.turn!==S.myColor))return false;
+  return true;
+}
+function clickSq(r,c){
+  if(!canInteract())return;
+  const b=ensureBoardReady();
+  const p=b[r]?.[c];
+  if(!S.sel){if(col(p)===S.turn){S.sel={row:r,col:c};renderBoard();}return;}
+  if(S.sel.row===r&&S.sel.col===c){S.sel=null;renderBoard();return;}
+  if(col(p)===S.turn){S.sel={row:r,col:c};renderBoard();return;}
+  const ms=legalFrom(pos(),S.sel.row,S.sel.col).filter(m=>m.toRow===r&&m.toCol===c);
+  if(!ms.length){S.sel=null;renderBoard();return;}
+  if(ms.some(m=>m.promotion)){openPromo(ms);return;}
+  executeMove(ms[0]);
+}
+function openPromo(ms){
+  S.promo=ms;$("promoCh").innerHTML="";
+  for(const m of ms){
+    const b=document.createElement("button");b.textContent=G[S.turn+m.promotion];
+    b.onclick=()=>{S.promo=null;$("promoM").classList.remove("on");executeMove(m);};
+    $("promoCh").appendChild(b);
+  }
+  $("promoM").classList.add("on");
+}
+function cancelPromo(){S.promo=null;S.sel=null;$("promoM").classList.remove("on");renderBoard();}
+
+const order=m=>(m.captured?10*V[typ(m.captured)]-V[typ(m.piece)]:0)+(m.promotion?800:0);
+function minimax(p,d,a,b,max,bc){
+  const legal=legalMoves(p,p.turn);
+  if(!legal.length)return inCheck(p.board,p.turn)?(max?-99999-d:99999+d):0;
+  if(insufficient(p.board)||d===0)return evalBoard(p.board,bc);
+  legal.sort((x,y)=>order(y)-order(x));
+  let best=max?-Infinity:Infinity;
+  for(const m of legal){
+    const e=minimax(applyMove(p,m),d-1,a,b,!max,bc);
+    if(max){best=Math.max(best,e);a=Math.max(a,e);}else{best=Math.min(best,e);b=Math.min(b,e);}
+    if(b<=a)break;
+  }
+  return best;
+}
+function getEloProfile(elo){
+  const clamped=Math.max(200,Math.min(2100,Number(elo)||1200)),t=(clamped-200)/(2100-200);
+  return{depth:clamped<750?0:clamped<1350?1:clamped<1800?2:3,noise:Math.round((1-t)*240),blunderChance:clamped<500?0.38:clamped<950?0.2:clamped<1450?0.08:0.02};
+}
+function botMove(){
+  const p=pos(),legal=legalMoves(p,S.turn);if(!legal.length)return null;
+  const {depth,noise,blunderChance}=getEloProfile(S.botElo);
+  const scored=legal.map(m=>{
+    const n=applyMove(p,m);
+    const baseEval=depth===0?evalBoard(n.board,S.botColor)+order(m)*0.12:minimax(n,depth,-Infinity,Infinity,false,S.botColor);
+    const jitter=(Math.random()*2-1)*noise;
+    const blunderPenalty=Math.random()<blunderChance?-Math.abs(jitter)*1.5:0;
+    return{m,score:baseEval+jitter+blunderPenalty};
+  }).sort((a,b)=>b.score-a.score);
+  const poolSize=S.botElo<600?Math.min(5,scored.length):S.botElo<1200?Math.min(3,scored.length):1;
+  return scored[Math.floor(Math.random()*poolSize)].m;
+}
+function scheduleBot(){
+  clearTimeout(S.timer);S.timer=null;
+  if(S.over||S.mode!=="bot"||S.turn!==S.botColor)return;
+  S.timer=setTimeout(()=>{const m=botMove();if(m)executeMove(m);},260);
+}
+function undoBotTurn(){
+  if(S.mode!=="bot"||!S.botAllowUndo||!S.snapshots.length)return;
+  clearTimeout(S.timer);S.timer=null;
+  const humanSide=opp(S.botColor);
+  let idx=-1;
+  for(let i=S.snapshots.length-1;i>=0;i--)if(S.snapshots[i].turn===humanSide){idx=i;break;}
+  if(idx<0)return;
+  const snap=S.snapshots[idx];S.snapshots.length=idx;restoreSnapshot(snap);
+  S.over=false;S.endModalShown=false;$("mateScreenM").classList.remove("on");
+  evalEnd();tone(340,.07);renderAll();scheduleBot();
+}
+function pushChat(who,text,kind=""){
+  if(!Array.isArray(S.chats))S.chats=[];
+  S.chats.push({who,text,kind});renderChat();
+}
+function renderChat(){
+  const el=$("chatMsgs");if(!el)return;el.innerHTML="";
+  if(!Array.isArray(S.chats))S.chats=[];
+  for(const m of S.chats){
+    const d=document.createElement("div");d.className="chat-msg"+(m.kind?" "+m.kind:"");
+    if(m.kind==="sys"||m.kind==="warn")d.textContent=m.text;
+    else{
+      const w=document.createElement("span");w.className="who";w.textContent=m.who+": ";
+      const t=document.createElement("span");t.textContent=m.text;
+      d.appendChild(w);d.appendChild(t);
+    }
+    el.appendChild(d);
+  }
+  el.scrollTop=el.scrollHeight;
+}
+function flushQueue(){
+  if(!ws||ws.readyState!==WebSocket.OPEN||!pendingQueue.length)return;
+  while(pendingQueue.length)ws.send(JSON.stringify(pendingQueue.shift()));
+}
+function send(p){
+  const sender=S.mode==="matchmaking"?S.myColor:S.turn;
+  const payload={...p,clientId,sender,username:p.type==="wish_submit"?undefined:(S.username||undefined),room:S.room||undefined};
+  if(ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(payload));
+  else if(S.mode==="matchmaking"||p.type==="wish_submit"||p.type==="owner_auth"||p.type==="owner_logout"){
+    pendingQueue.push(payload);ensureSocket();
+  }
+}
+function clearReconnectTimer(){if(S.reconnectTimer){clearTimeout(S.reconnectTimer);S.reconnectTimer=null;}}
+function scheduleReconnect(){
+  clearReconnectTimer();if(S.manualDisconnect)return;
+  if(!(S.mode==="matchmaking"||S.isOwnerAuthenticated||Boolean(S.ownerKey)))return;
+  S.reconnectTimer=setTimeout(()=>ensureSocket(),2000);
+}
+function ensureSocket(){
+  if(typeof WebSocket==="undefined")return;
+  if(ws&&(ws.readyState===WebSocket.OPEN||ws.readyState===WebSocket.CONNECTING))return;
+  S.manualDisconnect=false;S.wsState="connecting";renderStatus();
+  try{ws=new WebSocket(WS_URL);}catch(_){S.wsState="error";renderStatus();scheduleReconnect();return;}
+  ws.onopen=()=>{
+    clearReconnectTimer();S.wsState="connected";
+    if(S.ownerKey)ws.send(JSON.stringify({type:"owner_auth",key:S.ownerKey,clientId}));
+    if(S.mode==="matchmaking"){
+      if(S.matched&&S.room&&!S.over)ws.send(JSON.stringify({type:"rejoin_room",clientId,room:S.room,color:S.myColor}));
+      else if(S.searching){
+        pendingQueue=pendingQueue.filter(x=>x.type!=="find_match");
+        ws.send(JSON.stringify({type:"find_match",clientId,tcBase:S.tcBase,tcInc:S.tcInc,username:S.username,room:S.room||undefined}));
+      }
+    }
+    flushQueue();renderStatus();
+  };
+  ws.onerror=()=>{S.wsState="error";renderStatus();};
+  ws.onclose=()=>{S.wsState="disconnected";renderStatus();scheduleReconnect();};
+  ws.onmessage=e=>{
+    let d;try{d=JSON.parse(e.data);}catch(_){return;}
+    if(!d)return;
+    if(d.type==="owner_auth_result"){
+      if(d.ok){
+        S.isOwnerAuthenticated=true;S.wishes=[];
+        if(Array.isArray(d.wishes))for(const item of d.wishes)if(typeof item==="string")addWishUnique(item);
+        $("ownerErr").textContent="";$("ownerKeyInp").value="";$("ownerLogoutBtn").classList.remove("hide");
+        $("ownerM").classList.remove("on");
+      }else{
+        S.isOwnerAuthenticated=false;S.ownerKey="";S.wishes=[];$("ownerLogoutBtn").classList.add("hide");
+        if(d.error)$("ownerErr").textContent=d.error;
+      }
+      renderOwnerBtn();renderWishes();return;
+    }
+    if(d.type==="wish_item"&&S.isOwnerAuthenticated&&typeof d.text==="string"){if(addWishUnique(d.text))renderWishes();return;}
+    if(d.type==="wish_rejected"){setWishFeedback(d.reason||"Reddedildi.",true);return;}
+    if(d.type==="wish_accepted"){setWishFeedback("Öneriniz iletildi.",false);return;}
+    if(d.type==="wish_cleared"&&S.isOwnerAuthenticated){S.wishes=[];renderWishes();return;}
+    if(d.type==="owner_session_ended"){
+      S.isOwnerAuthenticated=false;S.ownerKey="";S.wishes=[];$("ownerLogoutBtn").classList.add("hide");
+      renderOwnerBtn();renderWishes();return;
+    }
+    if(d.type==="chat"){
+      if(d.from&&d.from===clientId)return;
+      pushChat(d.who||"Rakip",d.text||"","");
+      tone(520,.05);
+      return;
+    }
+    if(d.type==="sys"){
+      pushChat("",d.text||"","sys");
+      return;
+    }
+    if(d.type==="room_created"){
+      S.room=d.room||S.room;
+      S.createdRoomCode=S.room;
+      S.myColor="w";
+      S.searching=true;
+      S.matched=false;
+      S.msg=`Oda ${S.room} oluşturuldu • Rakip bekleniyor...`;
+      $("createdRoomPanel").classList.remove("hide");
+      $("createdRoomCodeText").textContent=S.room;
+      renderAll();
+      return;
+    }
+    if(d.type==="room_error"){
+      S.searching=false;
+      S.matched=false;
+      const errTxt=d.message||"Oda bulunamadı veya dolu.";
+      pushChat("",errTxt,"sys");
+      if(S.screen==="room"){
+        $("roomHubStatus").textContent=errTxt;
+        $("roomHubStatus").className="idea-feedback err";
+      }
+      S.msg=errTxt;
+      renderAll();
+      return;
+    }
+    if(d.type==="matched"){
+      S.matched=true;
+      S.searching=false;
+      S.room=d.room||S.room;
+      S.myColor=d.color==="b"?"b":"w";
+      if(d.tcBase){S.tcBase=String(d.tcBase);$("tcBase").value=S.tcBase;}
+      if(d.tcInc!==undefined){S.tcInc=Number(d.tcInc)||0;$("tcInc").value=String(S.tcInc);}
+      S.board=initBoard();
+      S.turn="w";
+      S.castling={wK:1,wQ:1,bK:1,bQ:1};
+      S.ep=null;S.sel=null;S.last=null;S.hist=[];S.capW=[];S.capB=[];
+      S.over=false;S.endModalShown=false;S.claimableDraw=null;S.half=0;
+      S.keys=[posKey(pos())];
+      S.msg=`Eşleşme tamamlandı! Senin rengin: ${S.myColor==="w"?"Beyaz":"Siyah"}.`;
+      if(d.state)applyServerState(d.state);
+      else initClocks();
+      pushChat("",`Eşleşme sağlandı (${S.room}). Senin rengin: ${S.myColor==="w"?"Beyaz":"Siyah"}.`,"sys");
+      tone(680,.1);
+      syncSideButtons();
+      renderAll();
+      return;
+    }
+    if(d.type==="state_sync"||d.type==="game_state"){
+      if(d.state)applyServerState(d.state);
+      renderAll();
+      return;
+    }
+    if(d.type==="move"){
+      if(d.from===clientId)return;
+      if(d.state)applyServerState(d.state);
+      if(d.move){
+        const before=pos();
+        const after=d.state?pos():applyMove(before,d.move);
+        const san=d.san||makeSAN(before,d.move,after);
+        const analysis=analyzeMove(before,d.move,after,san);
+        S.last={fromRow:d.move.fromRow,fromCol:d.move.fromCol,toRow:d.move.toRow,toCol:d.move.toCol,analysis};
+        if(!S.hist.some(h=>h.san===san&&h.move&&h.move.fromRow===d.move.fromRow&&h.move.toRow===d.move.toRow&&S.hist.length===d.moveIndex)){
+          S.hist.push({san,move:d.move,analysis});
+        }
+        if(d.move.captured&&!d.state)(col(d.move.piece)==="w"?S.capW:S.capB).push(d.move.captured);
+        if(!d.state){
+          S.board=after.board;S.turn=after.turn;S.castling=after.castling;S.ep=after.ep;
+        }
+        tone(d.move.captured?620:390,.07);
+      }
+      if(d.over){
+        S.over=true;
+        clearInterval(clockInt);clockInt=null;
+        if(d.outcome==="mate"&&d.loserSide){
+          S.msg=d.msg||`Şah Mat! ${d.loserSide==="w"?"Siyah":"Beyaz"} kazandı.`;
+          renderAll();
+          setTimeout(()=>openEndOutcomeScreen("mate",{loserSide:d.loserSide}),220);
+          return;
+        }
+        if(d.outcome==="draw"){
+          S.msg=d.msg||"Oyun berabere bitti.";
+          renderAll();
+          setTimeout(()=>openEndOutcomeScreen("draw",{reason:d.msg||"Oyun beraberlikle sonuçlandı."}),220);
+          return;
+        }
+        if(d.outcome==="resign"&&d.loserSide){
+          resignGame(d.loserSide,true);
+          return;
+        }
+        if(d.outcome==="timeout"&&d.loserSide){
+          finishByTimeout(d.loserSide);
+          return;
+        }
+      }
+      renderAll();
+      return;
+    }
+    if(d.type==="draw_offer"){
+      if(d.from===clientId)return;
+      openConfirmModal("Beraberlik Teklifi","Rakibin beraberlik teklif ediyor. Kabul ediyor musun?",()=>{
+        send({type:"draw_response",accept:true});
+      },()=>{
+        send({type:"draw_response",accept:false});
+      });
+      return;
+    }
+    if(d.type==="draw_accepted"||(d.type==="game_over"&&d.outcome==="draw")){
+      S.over=true;S.claimableDraw=null;
+      S.msg=d.msg||"Beraberlik kabul edildi.";
+      clearInterval(clockInt);clockInt=null;
+      renderAll();
+      setTimeout(()=>openEndOutcomeScreen("draw",{reason:d.msg}),200);
+      return;
+    }
+    if(d.type==="draw_declined"){
+      pushChat("","Rakip beraberlik teklifini reddetti.","warn");
+      return;
+    }
+    if(d.type==="resigned"||(d.type==="game_over"&&d.outcome==="resign")){
+      if(d.loserSide)resignGame(d.loserSide,true);
+      else endGameWithMessage(d.msg||"Oyun terk ile sonuçlandı.");
+      return;
+    }
+    if(d.type==="timeout"||(d.type==="game_over"&&d.outcome==="timeout")){
+      if(d.loserSide)finishByTimeout(d.loserSide);
+      else endGameWithMessage(d.msg||"Süre doldu.");
+      return;
+    }
+    if(d.type==="game_over"&&d.outcome==="mate"){
+      S.over=true;
+      S.msg=d.msg||"Şah Mat!";
+      clearInterval(clockInt);clockInt=null;
+      renderAll();
+      setTimeout(()=>openEndOutcomeScreen("mate",{loserSide:d.loserSide||"b"}),200);
+    }
+  };
+}
+
+function cancelMatchmaking(){
+  S.searching=false;
+  send({type:"cancel_match"});
+  S.msg="Eşleşme araması iptal edildi.";
+  renderAll();
+}
+
+function resetGame(skipReset=false){
+  clearTimeout(S.timer);S.timer=null;
+  clearInterval(clockInt);clockInt=null;
+  if(!skipReset||!isValidBoardMatrix(S.board)){
+    S.board=initBoard();
+    S.turn="w";
+    S.castling={wK:1,wQ:1,bK:1,bQ:1};
+    S.ep=null;S.sel=null;S.last=null;S.hintMove=null;
+    S.hist=[];S.capW=[];S.capB=[];
+    S.over=false;S.endModalShown=false;S.promo=null;S.half=0;
+    S.claimableDraw=null;S.pvpUndoAllowed=null;
+    S.snapshots=[];S.redoStack=[];
+    S.keys=[posKey(pos())];
+    $("mateScreenM").classList.remove("on");
+    $("ynBox").classList.add("hide");
+    if(S.mode==="bot"){
+      S.botColor=resolveBotColorFromChoice(S.botSideChoice);
+      S.myColor=opp(S.botColor);
+      S.msg=`Bot (${S.botElo} ELO) hazır • Senin rengin: ${S.myColor==="w"?"Beyaz":"Siyah"}.`;
+    }else if(S.mode==="matchmaking"){
+      if(!S.matched&&!S.searching){
+        S.myColor="w";
+        S.msg="Süre seçip eşleşmeye başlayabilirsin.";
+      }
+    }else{
+      S.msg="Aynı telefondan 2 kişilik oyun başladı: Sıra Beyazda.";
+    }
+    initClocks();
+  }
+  syncSideButtons();
+  renderAll();
+  if(!S.over&&S.mode==="bot"&&S.turn===S.botColor){
+    scheduleBot();
+  }
+}
+
+function isNativeFullscreen(){
+  return Boolean(document.fullscreenElement||document.webkitFullscreenElement);
+}
+function enterBoardFullscreen(){
+  const el=$("boardSec");
+  if(!el)return;
+  S.pseudoFs=true;
+  document.body.classList.add("fs-mode");
+  el.classList.add("board-only");
+  try{
+    if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});
+    else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+  }catch(_){}
+  renderClocks();
+}
+function exitBoardFullscreen(){
+  S.pseudoFs=false;
+  document.body.classList.remove("fs-mode");
+  $("boardSec").classList.remove("board-only");
+  try{
+    if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+    else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen();
+  }catch(_){}
+  renderClocks();
+}
+
+function renderStatus(){
+  const modeNames={
+    pvp:S.soloBotLock?"Tek Kişilik Mod":"2 Kişilik (Aynı Cihaz)",
+    bot:`Bilgisayar (${S.botElo} ELO • ${S.botColor==="w"?"Bot Beyaz":"Bot Siyah"})`,
+    matchmaking:S.room?`Oda ${S.room} (${S.myColor==="w"?"Beyaz":"Siyah"})`:"Çevrimiçi Eşleşme"
+  };
+  const wsMap={
+    connected:"WS: Bağlı",
+    connecting:"WS: Bağlanıyor...",
+    disconnected:"WS: Bağlı Değil",
+    error:"WS: Bağlantı Hatası"
+  };
+  const extra=S.mode==="matchmaking"?` • ${wsMap[S.wsState]||""}`:"";
+  const whoPrefix=S.username?`@${S.username} • `:"";
+  $("subt").textContent=`${whoPrefix}${modeNames[S.mode]||S.mode}${extra} — ${S.msg}`;
+}
+
+function renderOwnerBtn(){
+  const btn=$("ownerLoginBtn");
+  if(!btn)return;
+  if(S.isOwnerAuthenticated){
+    btn.textContent="Sahip: Aktif";
+    btn.classList.add("active-choice");
+  }else{
+    btn.textContent="Sahip Girişi";
+    btn.classList.remove("active-choice");
+  }
+}
+
+function renderBars(){
+  const isBot=S.mode==="bot";
+  const isMm=S.mode==="matchmaking";
+  const isPvp=!isBot&&!isMm&&!S.soloBotLock;
+
+  $("pvpBar").classList.toggle("hide",!isPvp);
+  $("botBar").classList.toggle("hide",!isBot);
+  $("mmBar").classList.toggle("hide",!isMm);
+
+  if(isPvp){
+    $("undoMoveBtn").disabled=S.over||!S.snapshots.length||S.pvpUndoAllowed===false;
+    $("redoMoveBtn").disabled=S.over||!S.redoStack.length;
+  }
+  if(isBot){
+    $("botHintBtn").classList.toggle("hide",!S.botShowHints);
+    $("botHintBtn").disabled=S.over||S.turn===S.botColor;
+    $("botUndoBtn").classList.toggle("hide",!S.botAllowUndo);
+    $("botUndoBtn").disabled=S.over||!S.snapshots.length||S.turn===S.botColor;
+    $("fsBtn").textContent=(isNativeFullscreen()||S.pseudoFs)?"Tam Ekrandan Çık":"Tam Ekran";
+  }
+  if(isMm){
+    $("mmBtn").textContent=S.searching?"Aranıyor... (İptal)":"Süre Seç & Eşleş";
+    $("mmInfo").textContent=S.matched
+      ?`Oda ${S.room} • Senin rengin: ${S.myColor==="w"?"Beyaz":"Siyah"} • Sıra: ${S.turn==="w"?"Beyaz":"Siyah"}`
+      :(S.searching?"Rakip veya oda arkadaşı bekleniyor...":"Önce süre ve artım seçilir; renk sistemce otomatik verilir.");
+    $("claimDrawBtn").disabled=S.over||!S.matched||!S.claimableDraw;
+    $("drawBtn").disabled=S.over||!S.matched;
+    $("mmResignBtn").disabled=S.over||!S.matched;
+  }
+}
+
+function renderCaptured(){
+  const wList=Array.isArray(S.capW)?S.capW:[];
+  const bList=Array.isArray(S.capB)?S.capB:[];
+  $("capW").innerHTML=wList.map(p=>`<span class="pc ${col(p)}">${G[p]||""}</span>`).join("");
+  $("capB").innerHTML=bList.map(p=>`<span class="pc ${col(p)}">${G[p]||""}</span>`).join("");
+}
+
+function renderHistory(){
+  const histEl=$("hist");
+  histEl.innerHTML="";
+  const hList=Array.isArray(S.hist)?S.hist:[];
+  for(let i=0;i<hList.length;i+=2){
+    const num=document.createElement("div");
+    num.className="num";
+    num.textContent=(i/2+1)+".";
+    histEl.appendChild(num);
+
+    for(let j=0;j<2;j++){
+      const item=hList[i+j];
+      if(!item){
+        histEl.appendChild(document.createElement("div"));
+        continue;
+      }
+      const box=document.createElement("div");
+      box.className="san";
+      const txt=document.createElement("span");
+      txt.textContent=item.san||"";
+      box.appendChild(txt);
+      if(item.analysis&&item.analysis.symbol){
+        const tag=document.createElement("span");
+        tag.className="mtag "+(item.analysis.cls||"");
+        tag.textContent=item.analysis.symbol;
+        tag.title=item.analysis.label||"";
+        box.appendChild(tag);
+      }
+      histEl.appendChild(box);
+    }
+  }
+  histEl.scrollTop=histEl.scrollHeight;
+
+  const lastAnal=S.last&&S.last.analysis;
+  $("lastEval").textContent=lastAnal&&lastAnal.detail
+    ?`Son hamle analizi: ${lastAnal.detail}`
+    :"Son hamle analizi: Henüz hamle yapılmadı.";
+}
+
+function renderBoard(){
+  const boardEl=$("board");
+  if(!boardEl)return;
+  boardEl.innerHTML="";
+  const b=ensureBoardReady();
+  const flip=getCurrentPerspectiveSide()==="b";
+  const legals=S.sel?legalFrom(pos(),S.sel.row,S.sel.col):[];
+  const hintSet=new Set(legals.map(m=>m.toRow+","+m.toCol));
+  const checkKing=inCheck(b,S.turn)?findKing(b,S.turn):null;
+
+  for(let vr=0;vr<8;vr++){
+    for(let vc=0;vc<8;vc++){
+      const r=flip?7-vr:vr;
+      const c=flip?7-vc:vc;
+      const sq=document.createElement("div");
+      const isLight=(r+c)%2===0;
+      sq.className="sq "+(isLight?"l":"d");
+
+      if(S.last&&((S.last.fromRow===r&&S.last.fromCol===c)||(S.last.toRow===r&&S.last.toCol===c))){
+        sq.classList.add("lm");
+      }
+      if(checkKing&&checkKing.row===r&&checkKing.col===c){
+        sq.classList.add("chk");
+      }
+      if(S.sel&&S.sel.row===r&&S.sel.col===c){
+        sq.classList.add("sel");
+      }
+      if(hintSet.has(r+","+c)){
+        sq.classList.add("hint");
+      }
+      if(S.hintMove){
+        if(S.hintMove.fromRow===r&&S.hintMove.fromCol===c)sq.classList.add("tip-from");
+        if(S.hintMove.toRow===r&&S.hintMove.toCol===c)sq.classList.add("tip-to");
+      }
+
+      if(vc===0){
+        const cr=document.createElement("span");
+        cr.className="cr";
+        cr.textContent=String(8-r);
+        sq.appendChild(cr);
+      }
+      if(vr===7){
+        const cf=document.createElement("span");
+        cf.className="cf";
+        cf.textContent=FILES[c];
+        sq.appendChild(cf);
+      }
+
+      const piece=b[r]?.[c];
+      if(piece&&G[piece]){
+        const pc=document.createElement("span");
+        pc.className="pc "+col(piece);
+        pc.textContent=G[piece];
+        sq.appendChild(pc);
+      }
+
+      if(S.last&&S.last.toRow===r&&S.last.toCol===c&&S.last.analysis&&S.last.analysis.symbol){
+        const badge=document.createElement("span");
+        badge.className="badge-sq "+(S.last.analysis.cls||"");
+        badge.textContent=S.last.analysis.symbol;
+        sq.appendChild(badge);
+      }
+
+      sq.onclick=()=>clickSq(r,c);
+      boardEl.appendChild(sq);
+    }
+  }
+}
+
+function renderAll(){
+  ensureBoardReady();
+  syncSideButtons();
+  renderStatus();
+  renderOwnerBtn();
+  renderBars();
+  renderPvpClocks();
+  renderClocks();
+  renderBoard();
+  renderCaptured();
+  renderHistory();
+  renderChat();
+  renderWishes();
+}
+
+function toggleSound(){
+  S.sound=!S.sound;
+  if(S.sound)ensureAudio();
+  $("soundBtn").textContent="Ses: "+(S.sound?"Açık":"Kapalı");
+  $("modalSoundToggle").textContent="Ses: "+(S.sound?"Açık":"Kapalı");
+}
+
+function bindAllEvents(){
+  $("sideSwitchBtn").onclick=togglePerspectiveSide;
+
+  $("saveFriendUsernameBtn").onclick=()=>saveFriendUsername(true);
+  $("friendUsernameInp").addEventListener("keydown",e=>{
+    if(e.key==="Enter"){e.preventDefault();saveFriendUsername(true);}
+  });
+
+  $("goOnlineBtn").onclick=()=>{
+    showGameScreen("matchmaking",{soloBot:false});
+    openOnlineSetup();
+  };
+  $("goLocal2pBtn").onclick=()=>showGameScreen("pvp",{soloBot:false});
+  $("goBotBtn").onclick=()=>{
+    showGameScreen("bot",{soloBot:true});
+    openBotSetup();
+  };
+  $("goRoomBtn").onclick=()=>openRoomHub("");
+  $("menuSettingsBtn").onclick=()=>{
+    renderColorResults($("colorSearchInp").value);
+    syncMenuLabels();
+    $("settingsM").classList.add("on");
+  };
+  $("menuResetBtn").onclick=()=>{
+    $("colorSearchInp").value="";
+    S.botElo=1200;
+    S.tcBase="none";
+    S.tcInc=0;
+    $("tcBase").value="none";
+    $("tcInc").value="0";
+    applyCustomColorTheme("#0c1e2e","Gece Laciverti","midnight");
+    syncMenuLabels();
+  };
+  $("menuThemeCycleBtn").onclick=()=>{
+    if(S.themePreset==="black"){
+      applyCustomColorTheme("#0c1e2e","Gece Laciverti","midnight");
+    }else{
+      applyCustomColorTheme("#090d16","Tam Siyah","black");
+    }
+  };
+
+  $("roomBackMenuBtn").onclick=leaveToMenu;
+  $("roomTcBaseSel").onchange=()=>{
+    S.tcBase=$("roomTcBaseSel").value;
+    $("tcBase").value=S.tcBase;
+    const incOk=["5","3","1"].includes(S.tcBase);
+    $("roomIncGroup").classList.toggle("hide",!incOk);
+    if(!incOk){S.tcInc=0;$("tcInc").value="0";$("roomTcIncSel").value="0";}
+    syncMenuLabels();
+  };
+  $("roomTcIncSel").onchange=()=>{
+    S.tcInc=Number($("roomTcIncSel").value)||0;
+    $("tcInc").value=String(S.tcInc);
+    syncMenuLabels();
+  };
+  $("createRoomBtn").onclick=createAndEnterRoom;
+  $("copyRoomCodeBtn").onclick=()=>{
+    if(S.createdRoomCode)copyTextSafe(S.createdRoomCode,"Oda kodu panoya kopyalandı.");
+  };
+  $("copyRoomLinkBtn").onclick=()=>{
+    if(S.createdRoomCode)copyTextSafe(buildInviteLink(S.createdRoomCode),"Davet bağlantısı panoya kopyalandı.");
+  };
+  $("enterCreatedRoomBtn").onclick=()=>{
+    if(S.createdRoomCode)joinRoomByCode(S.createdRoomCode,true);
+  };
+  $("joinRoomForm").onsubmit=e=>{
+    e.preventDefault();
+    joinRoomByCode($("joinRoomCodeInp").value,false);
+  };
+
+  $("backMenuBtn").onclick=showMenuScreen;
+  $("soundBtn").onclick=toggleSound;
+  $("exitFsBtn").onclick=exitBoardFullscreen;
+  $("fsBtn").onclick=()=>{
+    if(isNativeFullscreen()||S.pseudoFs)exitBoardFullscreen();
+    else enterBoardFullscreen();
+  };
+  document.addEventListener("fullscreenchange",()=>{
+    if(!isNativeFullscreen()&&S.pseudoFs)exitBoardFullscreen();
+    renderClocks();
+  });
+
+  $("pvpClockToggleBtn").onclick=()=>{
+    if(S.pvpClockEnabled){
+      applyPvpClockSelection("none",0);
+      S.pvpPickerOpen=false;
+    }else if(S.pvpPickerOpen){
+      S.pvpPickerOpen=false;
+      renderPvpClocks();
+    }else{
+      S.pvpPickerOpen=true;
+      $("pvpTcBaseSel").value=S.pvpTcBase==="none"?"5":S.pvpTcBase;
+      renderPvpClocks();
+    }
+  };
+  $("pvpTcBaseSel").onchange=()=>{
+    const b=$("pvpTcBaseSel").value;
+    if(b==="none"){applyPvpClockSelection("none",0);}
+    else{applyPvpClockSelection(b,$("pvpTcIncSel").value);}
+  };
+  $("pvpTcIncSel").onchange=()=>{
+    if(S.pvpClockEnabled&&S.pvpTcBase!=="none"){
+      S.pvpTcInc=Number($("pvpTcIncSel").value)||0;
+      renderPvpClocks();
+    }
+  };
+
+  $("undoAskBtn").onclick=()=>{
+    if(S.pvpUndoAllowed===null||S.pvpUndoAllowed===false){
+      S.pvpUndoAllowed=true;
+      $("undoAskBtn").textContent="Geri Alma İzni Aktif";
+      $("undoAskBtn").classList.add("active-choice");
+      pushChat("","Geri alma izni verildi.","sys");
+    }else{
+      S.pvpUndoAllowed=false;
+      $("undoAskBtn").textContent="Geri Alma İzni Ver";
+      $("undoAskBtn").classList.remove("active-choice");
+      pushChat("","Geri alma izni kapatıldı.","warn");
+    }
+    renderBars();
+  };
+  $("undoMoveBtn").onclick=()=>{
+    if(!S.snapshots.length||S.pvpUndoAllowed===false)return;
+    S.redoStack.push(makeSnapshot());
+    const prev=S.snapshots.pop();
+    restoreSnapshot(prev);
+    S.over=false;S.endModalShown=false;$("mateScreenM").classList.remove("on");
+    tone(330,.07);renderAll();
+  };
+  $("redoMoveBtn").onclick=()=>{
+    if(!S.redoStack.length)return;
+    S.snapshots.push(makeSnapshot());
+    const nxt=S.redoStack.pop();
+    restoreSnapshot(nxt);
+    tone(460,.07);renderAll();
+  };
+
+  $("botSetupCloseBtn").onclick=()=>$("botSetupM").classList.remove("on");
+  for(const btn of [$("sideOptWhite"),$("sideOptRandom"),$("sideOptBlack")]){
+    btn.onclick=()=>{
+      S.botSideChoice=btn.dataset.side||"w";
+      syncBotSetupModal();
+    };
+  }
+  $("botEloSlider").oninput=()=>{
+    S.botElo=Number($("botEloSlider").value)||1200;
+    $("botEloValueLabel").textContent=`ELO: ${S.botElo}`;
+    $("botEloRankLabel").textContent=getEloRankName(S.botElo);
+    syncMenuLabels();
+  };
+  $("botTcBaseSel").onchange=()=>{
+    S.tcBase=$("botTcBaseSel").value;
+    $("tcBase").value=S.tcBase;
+    const incOk=["5","3","1"].includes(S.tcBase);
+    $("botIncGroup").classList.toggle("hide",!incOk);
+    if(!incOk){S.tcInc=0;$("tcInc").value="0";$("botTcIncSel").value="0";}
+    syncMenuLabels();
+  };
+  $("botTcIncSel").onchange=()=>{
+    S.tcInc=Number($("botTcIncSel").value)||0;
+    $("tcInc").value=String(S.tcInc);
+    syncMenuLabels();
+  };
+  $("botUndoSwitch").onclick=()=>{
+    S.botAllowUndo=!S.botAllowUndo;
+    syncBotSetupModal();
+    renderBars();
+  };
+  $("botHintsSwitch").onclick=()=>{
+    S.botShowHints=!S.botShowHints;
+    if(!S.botShowHints)S.hintMove=null;
+    syncBotSetupModal();
+    renderBars();
+    renderBoard();
+  };
+  $("botStartMatchBtn").onclick=()=>{
+    $("botSetupM").classList.remove("on");
+    S.mode="bot";
+    S.soloBotLock=true;
+    resetGame(false);
+  };
+  $("botHintBtn").onclick=triggerMoveHint;
+  $("botUndoBtn").onclick=undoBotTurn;
+  $("botResignBtn").onclick=()=>{
+    openConfirmModal("Oyunu Terk Et","Bilgisayara karşı maçı terk etmek istiyor musun?",()=>resignGame(opp(S.botColor),false));
+  };
+
+  $("mmBtn").onclick=()=>{
+    if(S.searching){cancelMatchmaking();return;}
+    openOnlineSetup();
+  };
+  $("onlineTcBaseSel").onchange=()=>{
+    const b=$("onlineTcBaseSel").value;
+    $("onlineIncGroup").classList.toggle("hide",!["5","3","1"].includes(b));
+    if(!["5","3","1"].includes(b))$("onlineTcIncSel").value="0";
+  };
+  $("onlineStartMatchBtn").onclick=()=>{
+    $("onlineSetupM").classList.remove("on");
+    S.tcBase=$("onlineTcBaseSel").value;
+    S.tcInc=["5","3","1"].includes(S.tcBase)?(Number($("onlineTcIncSel").value)||0):0;
+    $("tcBase").value=S.tcBase;
+    $("tcInc").value=String(S.tcInc);
+    S.mode="matchmaking";
+    S.matched=false;
+    S.searching=true;
+    S.room="";
+    S.over=false;
+    S.endModalShown=false;
+    S.msg="Uygun rakip aranıyor...";
+    syncMenuLabels();
+    renderAll();
+    ensureSocket();
+    send({type:"find_match",clientId,tcBase:S.tcBase,tcInc:S.tcInc,username:S.username||undefined});
+  };
+  $("onlineSetupCancelBtn").onclick=()=>$("onlineSetupM").classList.remove("on");
+  $("claimDrawBtn").onclick=claimDraw;
+  $("drawBtn").onclick=()=>{
+    if(!S.matched||S.over)return;
+    send({type:"draw_offer"});
+    pushChat("","Beraberlik teklifi gönderildi.","sys");
+  };
+  $("mmResignBtn").onclick=()=>{
+    if(!S.matched||S.over)return;
+    openConfirmModal("Oyunu Terk Et","Çevrimiçi maçı terk etmek istiyor musun?",()=>resignGame(S.myColor,false));
+  };
+
+  $("tcBase").onchange=()=>{
+    S.tcBase=$("tcBase").value;
+    if(!supportsIncrement()){S.tcInc=0;$("tcInc").value="0";}
+    initClocks();
+    syncMenuLabels();
+  };
+  $("tcInc").onchange=()=>{
+    S.tcInc=Number($("tcInc").value)||0;
+    if(S.tcBase!=="none"&&!S.over)initClocks();
+    syncMenuLabels();
+  };
+
+  $("promoCancelBtn").onclick=cancelPromo;
+  $("confirmYesBtn").onclick=()=>closeConfirmModal(true);
+  $("confirmNoBtn").onclick=()=>closeConfirmModal(false);
+
+  $("mateNewGameBtn").onclick=()=>{
+    $("mateScreenM").classList.remove("on");
+    S.endModalShown=false;
+    if(S.mode==="bot")openBotSetup();
+    else if(S.mode==="matchmaking")openOnlineSetup();
+    else resetGame(false);
+  };
+  $("mateMenuBtn").onclick=leaveToMenu;
+
+  $("colorSearchInp").oninput=()=>renderColorResults($("colorSearchInp").value);
+  $("applyColorSearchBtn").onclick=()=>{
+    const raw=$("colorSearchInp").value;
+    const found=findColorFromSearch(raw);
+    if(found){
+      applyCustomColorTheme(found.hex,found.name,found.preset||"custom");
+    }else if(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(raw.trim())){
+      const h=raw.trim().length===4?"#"+raw.trim().slice(1).split("").map(x=>x+x).join(""):raw.trim();
+      applyCustomColorTheme(h,`Özel Renk (${h.toUpperCase()})`,"custom");
+    }else{
+      applyCustomColorTheme($("customColorPicker").value,raw.trim()?`Özel (${raw.trim()})`:null,"custom");
+    }
+  };
+  $("customColorPicker").oninput=()=>{
+    applyCustomColorTheme($("customColorPicker").value,null,"custom");
+  };
+  $("resetDefaultThemeBtn").onclick=()=>{
+    $("colorSearchInp").value="";
+    applyCustomColorTheme("#0c1e2e","Gece Laciverti","midnight");
+  };
+  $("modalEloSel").onchange=()=>{
+    S.botElo=Number($("modalEloSel").value)||1200;
+    syncMenuLabels();
+    renderStatus();
+  };
+  $("modalTcSel").onchange=()=>{
+    S.tcBase=$("modalTcSel").value;
+    $("tcBase").value=S.tcBase;
+    if(!supportsIncrement()){S.tcInc=0;$("tcInc").value="0";}
+    initClocks();
+    syncMenuLabels();
+  };
+  $("modalSoundToggle").onclick=toggleSound;
+  $("settingsCloseBtn").onclick=()=>$("settingsM").classList.remove("on");
+
+  $("chatForm").onsubmit=e=>{
+    e.preventDefault();
+    const inp=$("chatInp");
+    const txt=(inp.value||"").trim().slice(0,200);
+    if(!txt)return;
+    const senderName=S.username||(S.mode==="matchmaking"?(S.myColor==="w"?"Beyaz":"Siyah"):(S.turn==="w"?"Beyaz":"Siyah"));
+    pushChat(senderName,txt,"");
+    if(S.mode==="matchmaking"){
+      send({type:"chat",who:senderName,text:txt});
+    }else if(S.mode==="bot"){
+      setTimeout(()=>pushChat("Bot","Hamlelerine odaklanalım, bol şans!",""),220);
+    }
+    inp.value="";
+  };
+
+  $("wishInfoBtn").onclick=()=>$("wishInfoBox").classList.toggle("on");
+  $("wishTrigger").onclick=()=>{
+    $("wishTrigger").classList.add("hide");
+    $("wishForm").classList.add("on");
+    setWishFeedback("");
+    $("wishInp").focus();
+  };
+  $("wishCancel").onclick=()=>{
+    $("wishForm").classList.remove("on");
+    $("wishTrigger").classList.remove("hide");
+    $("wishInp").value="";
+    setWishFeedback("");
+  };
+  $("wishForm").onsubmit=e=>{
+    e.preventDefault();
+    const clean=($("wishInp").value||"").trim().slice(0,180);
+    if(!clean){setWishFeedback("Lütfen bir öneri yaz.",true);return;}
+    send({type:"wish_submit",text:clean});
+    if(S.isOwnerAuthenticated&&addWishUnique(clean))renderWishes();
+    $("wishInp").value="";
+    setWishFeedback("Önerin iletildi, teşekkürler!",false);
+  };
+
+  $("ownerLoginBtn").onclick=()=>{
+    $("ownerErr").textContent="";
+    $("ownerKeyInp").value="";
+    $("ownerLogoutBtn").classList.toggle("hide",!S.isOwnerAuthenticated);
+    $("ownerM").classList.add("on");
+    $("ownerKeyInp").focus();
+  };
+  $("ownerCloseBtn").onclick=()=>$("ownerM").classList.remove("on");
+  $("ownerForm").onsubmit=e=>{
+    e.preventDefault();
+    const key=($("ownerKeyInp").value||"").trim();
+    if(!key){$("ownerErr").textContent="Lütfen anahtarı gir.";return;}
+    S.ownerKey=key;
+    $("ownerErr").textContent="Doğrulanıyor...";
+    ensureSocket();
+    send({type:"owner_auth",key,clientId});
+  };
+  $("ownerLogoutBtn").onclick=()=>{
+    send({type:"owner_logout",clientId});
+    S.isOwnerAuthenticated=false;
+    S.ownerKey="";
+    S.wishes=[];
+    $("ownerLogoutBtn").classList.add("hide");
+    $("ownerM").classList.remove("on");
+    renderOwnerBtn();
+    renderWishes();
+  };
+}
+
+(function boot(){
+  ensureBoardReady();
+  buildMenuBgBoard();
+  bindAllEvents();
+  applyCustomColorTheme("#0c1e2e","Gece Laciverti","midnight");
+  renderColorResults("");
+  syncMenuLabels();
+  syncSideButtons();
+  const urlRoom=getRoomCodeFromUrl();
+  if(urlRoom)S.pendingRoomCode=urlRoom;
+
+  play32KnightsIntro(1750,()=>{
+    if(S.pendingRoomCode){
+      const c=S.pendingRoomCode;
+      S.pendingRoomCode="";
+      openRoomHub(c);
+    }else{
+      leaveToMenu();
+    }
+  });
+})();
+</script>
+</body>
+</html>
