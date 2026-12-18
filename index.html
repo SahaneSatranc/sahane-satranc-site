@@ -2094,7 +2094,7 @@ function ensureSocket(){
       renderAll();
       return;
     }
-    if(d.type==="move"){
+    if(d.type==="move"||d.type==="move_committed"){
       if(d.from===clientId)return;
       if(d.state)applyServerState(d.state);
       if(d.move){
