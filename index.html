@@ -2096,8 +2096,9 @@ function ensureSocket(){
     }
     if(d.type==="move"||d.type==="move_committed"){
       if(d.from===clientId)return;
-      if(d.state)applyServerState(d.state);
-      if(d.move){
+      const before=pos();
+if(d.state)applyServerState(d.state);
+if(d.move){
         const before=pos();
         const after=d.state?pos():applyMove(before,d.move);
         const san=d.san||makeSAN(before,d.move,after);
